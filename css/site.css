@@ -117,7 +117,6 @@ html:not(.js) .year, html:not(.js) .year-stage { height: auto; } html:not(.js) .
 @keyframes sew { to { stroke-dashoffset: -240; } }
 .plate-cha { position: absolute; left: -30%; bottom: 0; width: 50%; }
 .plate-cha img { width: 100%; border-radius: 18px; aspect-ratio: 1; object-fit: cover; box-shadow: 0 0 0 8px var(--cotton); }
-.plate-cha figcaption { margin-top: 1rem; font-weight: 700; font-size: 1.3rem; line-height: 1.2; color: var(--maroon); }
 
 /* ---------- Bangladesh Night ---------- */
 .night { background: #060607; color: #fff; --focus: #ffcc33; }
