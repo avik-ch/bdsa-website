@@ -93,7 +93,7 @@
     if (window.Kantha.ease()) stage.sharpen(); else { slow = window.Kantha.slow = true; flatten(); }
   }
   function flatten() { stage = null; var c = cloth.cloneNode(); cloth.replaceWith(c); cloth = c; flatNow = -1; }
-  size();
+  size(); showVerses(0);
   addEventListener('resize', size);
   seen(journey, function (v) { onscreen = v; });
   // phones take the graphics memory back when you switch apps, and usually return it
