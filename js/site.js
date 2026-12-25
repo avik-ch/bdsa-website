@@ -38,8 +38,9 @@
   }
   function frame(now) {
     requestAnimationFrame(frame);
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!onscreen) return;
+    var gap = now - last, dt = Math.min(.05, gap / 1000); last = now;
+    if (!onscreen) { gaps = []; spell = 0; return; }
+    pace(gap);
     var to = target();
     if (paused) to = Math.round(to);
     else time += dt;
@@ -54,15 +55,36 @@
       if (paused && sign === still) return;
       still = paused ? sign : '';
       stage.draw(where, time, intro);
-    } else {
+    } else if (!gone) {
       var k = Math.round(where);
       if (k !== flatNow) { flatNow = k; window.Kantha.flat(cloth, k, W, H); }
     }
   }
+  // Too slow? Draw fewer pixels, and if that is not enough, sew one still picture per scene.
+  var gaps = [], spell = 0, slow = false;
+  function pace(gap) {
+    if (paused || !stage || gap > 2000) { gaps = []; spell = 0; return; }
+    gaps.push(gap); spell += gap;
+    if (spell < 900 || gaps.length < 5) return;
+    var mid = gaps.sort(function (a, b) { return a - b; })[gaps.length >> 1]; gaps = []; spell = 0;
+    if (mid < 45) return; // 30 a second is what phones allow when saving power
+    if (window.Kantha.ease()) stage.sharpen(); else { slow = true; flatten(); }
+  }
+  function flatten() { stage = null; var c = cloth.cloneNode(); cloth.replaceWith(c); cloth = c; flatNow = -1; }
   size();
   addEventListener('resize', size);
   seen(journey, function (v) { onscreen = v; });
-  cloth.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stage = null; var c = cloth.cloneNode(); cloth.replaceWith(c); cloth = c; flatNow = -1; });
+  // phones take the graphics memory back when you switch apps, and usually return it
+  function mend(canvas, lost, back) {
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); canvas.style.visibility = 'hidden'; lost(); });
+    canvas.addEventListener('webglcontextrestored', function () { canvas.style.visibility = ''; back(); });
+  }
+  var gone = 0;
+  mend(cloth, function () { if (!stage) return; stage = null; gone = setTimeout(function () { gone = 0; cloth.style.visibility = ''; flatten(); }, 2500); }, function () {
+    if (!gone) return;
+    clearTimeout(gone); gone = 0; still = '';
+    try { stage = new window.Kantha.Stage(cloth); stage.build(W, H); } catch (e) { flatten(); }
+  });
   journey.addEventListener('pointermove', function (e) {
     var r = cloth.getBoundingClientRect(); hand.x = e.clientX - r.left; hand.y = e.clientY - r.top; hand.to = 1;
     if (stage) { var a = Math.atan2(hand.y - H / 2, hand.x - W / 2); stage.light = [Math.cos(a) * .9, Math.sin(a) * .9 - .25]; }
@@ -123,10 +145,14 @@
   menu.addEventListener('click', function () { openMenu(!label.classList.contains('open')); });
   $$('.label nav a').forEach(function (a) { a.addEventListener('click', function () { openMenu(false); }); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && label.classList.contains('open')) { openMenu(false); menu.focus(); } });
+  label.addEventListener('focusout', function (e) { if (e.relatedTarget && !label.contains(e.relatedTarget)) openMenu(false); });
+  addEventListener('pointerdown', function (e) { if (label.classList.contains('open') && !label.contains(e.target)) openMenu(false); });
 
   /* ---------- two cities ---------- */
   var cityBox = $('#cities'), city = null, cityIn = false, CW = 0, CH = 0, sky = null, want = null, cityHand = [-999, -999, 0], cityStill = '';
   try { city = new window.Kantha.Cities(cityBox); } catch (e) { city = null; }
+  var cityGone = false;
+  mend(cityBox, function () { cityGone = true; }, function () { cityGone = false; CW = 0; try { city = new window.Kantha.Cities(cityBox); } catch (e) { cityGone = true; cityBox.style.visibility = 'hidden'; } });
   seen(cityBox, function (v) { cityIn = v; }, '120px');
   cityBox.addEventListener('pointermove', function (e) { var r = cityBox.getBoundingClientRect(); cityHand = [e.clientX - r.left, e.clientY - r.top, 1]; });
   cityBox.addEventListener('pointerleave', function () { cityHand = [-999, -999, 0]; });
@@ -139,13 +165,13 @@
   var now = new Date(), here = minutesIn('America/Chicago', now), gap = (minutesIn('Asia/Dhaka', now) - here + 1440) % 1440;
   var SKY = [[0, '#0d1a45', '#24407f'], [285, '#182b63', '#5a5fae'], [350, '#5b6fc0', '#f7a08c'], [420, '#ffb94a', '#ffd98a'], [600, '#5fc0ea', '#c9ecf6'], [960, '#5fc0ea', '#d8eff2'], [1070, '#f5953a', '#ffcf70'], [1130, '#8d3a7d', '#f27b65'], [1200, '#1c2f70', '#5a4a96'], [1440, '#0d1a45', '#24407f']];
   function cityFrame(now) {
-    if (!cityIn || !want) return;
+    if (!cityIn || !want || cityGone) return;
     var w = cityBox.clientWidth, h = cityBox.clientHeight, fresh = w !== CW || h !== CH, tall = w <= 860 && h > w * .7 || w < 620;
     if (fresh) { CW = w; CH = h; if (city) city.build(w, h, tall); cityStill = ''; }
     var sign = JSON.stringify([want, cityHand]);
-    if (paused && sign === cityStill) return;
+    if ((paused || slow) && sign === cityStill) return;
     cityStill = sign;
-    if (city) { city.mouse = cityHand; city.draw(want, paused ? 0 : now / 1000); }
+    if (city) { city.mouse = cityHand; city.draw(want, paused || slow ? 0 : now / 1000); }
     else flatCities(w, h, tall, fresh);
   }
   var flatScene = null;
