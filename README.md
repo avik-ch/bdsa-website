@@ -12,7 +12,7 @@ It is a static site: no build step, no dependencies, no backend. Open `index.htm
 | `js/patches.js` | Small embroidered pictures: the drum, moon and owl in the events, a board member's initial, and the two shores in the footer |
 | `js/events.js` | The row of events, and Bangladesh Night (the countdown, the dancer and the acts) |
 | `js/names.js` | English to Bangla name guesses. Add names to `KNOWN` to fix one |
-| `js/site.js` | Scrolling, the two-city clock, the pitha plate, the name cloth |
+| `js/site.js` | Scrolling, the two-city clock, the name cloth |
 | `assets/` | Compressed photos, one short video, the Anek font (SIL Open Font License) |
 
 The original photos and videos live in `pictures_and_videos/`, which git ignores.

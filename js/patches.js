@@ -117,7 +117,7 @@
     for (i = 0; i < 4; i++) k.shape(K.ellipse(w * (tall ? .10 : .13) + i * 46 * s, hy + (150 + (i * 31) % 50) * s, 30 * s, 7 * s), { c: ['#f3f7ff', '#cfdcf7'], a: 0, edge: '#8ea6e0' });
   };
   // The boat again, on its own so that it can move
-  ART.boat = function (k, w, h) { var s = w / 520; K.boat(k, { boat: [w / 2, h - 58 * s], S: s / 1.12, tall: false }); };
+  ART.boat = function (k, w, h) { var s = w / 520; K.boat(k, { boat: [w / 2, h - 58 * s], S: s / 1.12, tall: false }, true); };
 
   function sewPatch(cv, still) {
     var w = cv.clientWidth, h = cv.clientHeight, D = Math.min(window.devicePixelRatio || 1, 2), c = cv.getContext('2d');
