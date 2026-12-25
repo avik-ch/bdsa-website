@@ -35,6 +35,7 @@
     ride = { k: k, x: W - 2 * b.offsetLeft - from.offsetWidth * k, y: tall ? a.offsetTop + a.offsetHeight + 26 - b.offsetTop : 0, mid: b.offsetLeft + from.offsetWidth / 2, short: short };
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ride = null; });
+  function reach(el, yes) { if (el._on !== yes) { el._on = yes; $$('bn-w', el).forEach(function (b) { b.tabIndex = yes ? 0 : -1; }); } } // tab only to words on screen
   function showVerses(w) {
     if (!ride) measure();
     var pan = w >= 1 ? 1 : stage ? window.Kantha.pass(w) : Math.round(w);
@@ -42,18 +43,20 @@
       if (stage) stage.quiet = i ? Math.max(stage.quiet, o) : o;
       var v = verses[i]; o = ease(o);
       v.style.opacity = o; v.style.visibility = o ? '' : 'hidden';
-      if ((o > .5) !== v._on) { v._on = o > .5; if (i !== 1) v.style.pointerEvents = v._on ? 'auto' : 'none'; $$('a', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
+      if ((o > .5) !== v._on) { v._on = o > .5; if (i !== 1) v.style.pointerEvents = v._on ? 'auto' : 'none'; if (i !== 1) $$('a, bn-w', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
       if (!i) v.style.translate = (-pan * W).toFixed(1) + 'px 0';
       else if (i === 1 && w < 1) v.style.translate = '0 ' + (ride.y * (1 - ease(clamp((pan - .55) / .45, 0, 1)))).toFixed(1) + 'px';
       else v.style.translate = '0 ' + ((i - w) * 60 * (1 - o)).toFixed(1) + 'px';
     });
-    if (w > 1.5) return;
+    if (w > 1.5) { [from].concat(lake).forEach(function (e) { reach(e, false); }); return; }
     var d = ride.x - pan * W, x = pan === 1 ? 0 : (d + Math.sqrt(d * d + 900 * pan)) / 2, k = ride.k + (1 - ride.k) * ease(clamp(pan / .75, 0, 1));
     var night = clamp((x + ride.mid * k - (1 - pan) * W) / (W * .14) + .5, 0, 1);
     from.style.transform = 'translate(' + x.toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
     from.style.color = 'rgb(' + [74, 6, 20].map(function (c) { return Math.round(c + (255 - c) * night); }).join() + ')';
+    from.classList.toggle('lit', night > .5);
     from.style.opacity = ride.short ? clamp(pan * 6 - .6, 0, 1) : 1;
     lake.forEach(function (e) { e.style.transform = 'translate(' + ((1 - pan) * W).toFixed(1) + 'px,0)'; });
+    reach(from, w < 1.3 && (!ride.short || pan > .25)); lake.forEach(function (e) { reach(e, w < 1.3 && pan > .8); });
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -202,16 +205,17 @@
     el.style.setProperty('--orb', day ? '#e8303f' : '#fdf3d0');
     el.classList.toggle('day', m >= 390 && m < 1085);
   }
+  var said = '';
   function setClock() {
     var m = +range.value, d = (m + gap) % 1440, a = m >= 360 && m < 1380, b = d >= 390 && d < 1410, s = skyAt(m), t = skyAt(d);
     $('#t-msp').textContent = clockText(m); $('#t-dac').textContent = clockText(d);
     want = { sky: [s.sky, t.sky], night: [s.night, t.night], at: [s.at, t.at], day: [s.day, t.day] };
     var say = a && b ? 'Good time to call. Both cities are awake.'
-      : a && d >= 300 && d < 390 ? 'It’s early in Dhaka, but somebody is probably making tea.'
-      : a ? 'Dhaka is asleep. Your mother would still pick up.'
+      : a && d >= 300 && d < 390 ? 'It’s early in Dhaka, but somebody is probably making {tea.|চা}'
+      : a ? 'Dhaka is asleep. Your {mother|মা} would still pick up.'
       : b ? 'It’s fine over there. You’re the one who should be asleep.' : 'Everyone should be asleep.';
-    $('#clock-say').textContent = say;
-    range.setAttribute('aria-valuetext', clockText(m) + ' in Minneapolis, ' + clockText(d) + ' in Dhaka. ' + say);
+    if (say !== said) { said = say; $('#clock-say').innerHTML = say.replace(/\{(.+?)\|(.+?)\}/, '<bn-w bn="$2">$1</bn-w>'); }
+    range.setAttribute('aria-valuetext', clockText(m) + ' in Minneapolis, ' + clockText(d) + ' in Dhaka. ' + say.replace(/\{(.+?)\|.+?\}/, '$1'));
   }
   range.value = here;
   range.addEventListener('input', setClock);

@@ -30,6 +30,8 @@ button { cursor: pointer; }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus, #101b45); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; border-radius: 6px; } .btn:focus-visible, .motion:focus-visible { box-shadow: 0 0 0 3px #fff; }
 [lang=bn] { letter-spacing: 0; }
+/* a word that turns into Bangla: js/bangla.js */
+bn-w { --bn-ink: #c41f33; } :is(.verse-2, .verse-3, .events, .night, .ask, .join > :not(.join-card), .foot) bn-w { --bn-ink: #ffcc33; } .verse-2 .from:not(.lit) bn-w { --bn-ink: #c41f33; } .calm bn-w { --bn-t: 0s; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: fixed; left: 1rem; top: -5rem; z-index: 60; background: #fff; padding: .7rem 1.2rem; border-radius: 8px; }
 .skip:focus { top: 1rem; }
@@ -61,7 +63,6 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 2px
 #cloth { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .verse { position: absolute; left: max(var(--gut), (100vw - 84rem) / 2); top: clamp(6.5rem, 15vh, 10rem); max-width: none; color: var(--wine); }
 .verse h1 { font-size: clamp(2.9rem, min(5.7vw, 11.5vh), 6.9rem); font-stretch: 94%; line-height: .92; white-space: nowrap; letter-spacing: -.02em; }
-.verse h1 span,
 .verse h1 span, .verse-2 span { display: block; }
 .js .verse-2 { pointer-events: none; } .verse-2 span, .verse-2 p { width: max-content; pointer-events: auto; } .verse-2 .from { transform-origin: 0 0; }
 .verse p { margin-top: 1.1rem; max-width: 33rem; font-weight: 500; line-height: 1.38; font-size: 1.08em; }
