@@ -72,18 +72,36 @@
     </div>
   </section>
 
-  <section class="year" id="events" aria-labelledby="events-h">
-    <div class="year-stage">
-      <canvas id="year" aria-hidden="true"></canvas>
+  <section class="events" id="events" aria-labelledby="events-h">
+    <header>
       <h2 id="events-h">Good reasons to leave the library</h2>
-      <h3>Freshers’ Reception</h3>
-      <img class="year-photo" src="assets/img/freshers-crowd-1800.webp" width="1800" height="689" alt="Dozens of students packed together at the 2026 Freshers’ Reception, one holding a hand-drawn BDSA photo frame" loading="lazy">
-      <h3>Durga Puja</h3>
-      <button class="drum" type="button" aria-label="Beat the dhak, the drum of Durga Puja" hidden></button>
-      <h3>Eid</h3>
-      <h3>Pohela Boishakh</h3>
-      <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
-    </div>
+      <div class="arrows">
+        <button type="button" aria-label="Previous event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" aria-label="Next event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </header>
+    <ul class="row" role="list" tabindex="0" aria-labelledby="events-h">
+      <li class="patch patch-fresh">
+        <img src="assets/img/freshers-crowd-1800.webp" srcset="assets/img/freshers-crowd-900.webp 900w, assets/img/freshers-crowd-1800.webp 1800w" sizes="(max-width: 860px) 130vw, 70vw" width="1800" height="689" alt="Dozens of students packed together at the 2026 Freshers’ Reception, one holding a hand-drawn BDSA photo frame" loading="lazy">
+        <h3>Freshers’ Reception</h3>
+      </li>
+      <li class="patch patch-pitha">
+        <img src="assets/img/plate-1500.webp" srcset="assets/img/plate-800.webp 800w, assets/img/plate-1500.webp 1500w" sizes="(max-width: 860px) 80vw, 40vw" width="1500" height="2000" alt="A paper plate with a rolled crepe, a dark fried cake, white rice cakes and green and brown mashes, next to a bowl of dumplings in milk" loading="lazy">
+        <h3>Pitha Utshob</h3>
+      </li>
+      <li class="patch patch-puja">
+        <canvas data-art="dhak" role="img" aria-label="Embroidery of a dhak, the drum played at Durga Puja, with white kash grass and shiuli flowers"></canvas>
+        <h3>Durga Puja</h3>
+      </li>
+      <li class="patch patch-eid">
+        <canvas data-art="eid" role="img" aria-label="Embroidery of a thin gold moon in a night sky with paper lanterns"></canvas>
+        <h3>Eid</h3>
+      </li>
+      <li class="patch patch-boishakh">
+        <canvas data-art="owl" role="img" aria-label="Embroidery of a bright owl mask ringed with paper feathers"></canvas>
+        <h3>Pohela Boishakh</h3>
+      </li>
+    </ul>
   </section>
 
   <section class="ask" id="new-here" aria-labelledby="ask-h">

@@ -9,8 +9,8 @@ It is a static site: no build step, no dependencies, no backend. Open `index.htm
 | `index.html` | All the words and pictures |
 | `css/site.css` | Styling |
 | `js/stitch.js` | The embroidery engine (WebGL2) the three stitched pictures, the two cities, and the dancer made of thread |
-| `js/patches.js` | Small embroidered pictures: a board member's initial and the two shores in the footer |
-| `js/events.js` | Events (one cloth that changes picture) and Bangladesh Night (the countdown that becomes the dancer) |
+| `js/patches.js` | Small embroidered pictures: the drum, moon and owl in the events, a board member's initial, and the two shores in the footer |
+| `js/events.js` | The row of events, and Bangladesh Night (the countdown, the dancer and the acts) |
 | `js/names.js` | English to Bangla name guesses. Add names to `KNOWN` to fix one |
 | `js/site.js` | Scrolling, the two-city clock, the pitha plate, the name cloth |
 | `assets/` | Compressed photos, one short video, the Anek font (SIL Open Font License) |

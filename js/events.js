@@ -1,10 +1,9 @@
 /* Events and Bangladesh Night.
-   Events is one cloth. Its thread is unpicked from a photograph and sewn into a
-   drum, a moon and an owl as you scroll. Bangladesh Night does it once more: the
-   days left are sewn on a dark stage, and that thread becomes the dancer. */
+   Events is a row of patches. Bangladesh Night is one stage: the days left are
+   sewn on it, and that thread becomes the dancer and then each act in turn. */
 (function () {
   'use strict';
-  var K = window.Kantha, G = K && K.gl, TAU = Math.PI * 2, root = document.documentElement;
+  var K = window.Kantha, G = K && K.gl, root = document.documentElement;
   if (!K) return;
   function $(s) { return document.querySelector(s); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -17,234 +16,10 @@
   function face(px) { return '800 ' + px + 'px Anek, "Noto Sans Bengali", sans-serif'; }
   var pen = document.createElement('canvas').getContext('2d');
 
-  /* ---------- drawing ---------- */
-
-  // How a stitch lives once it is sewn. Lanterns add a tenth for each lantern, so that each one swings whole.
-  var LIFE = { grass: 3.6, star: 6, stick: 11, lantern: 12, eye: 13, feather: 14 };
-
-  function flower(k, x, y, s, petals, middle, n) {
-    for (var i = 0; i < n; i++) k.shape(K.leaf(x, y, i / n * TAU + .3, 24 * s, 13 * s), { c: petals, a: i / n * TAU + .3, len: 7 });
-    k.shape(K.ellipse(x, y, 6 * s, 6 * s), { c: middle, ring: [x, y], len: 4, row: 3 });
-  }
-  // The event's name, as large as its space allows. Its stitches only ever become the next name.
-  function name(k, L, lines, ink, halo) {
-    pen.font = face(100);
-    var wide = Math.max.apply(0, lines.map(function (t) { return pen.measureText(t).width; })), px = Math.min(100 * L.nw / wide, L.nh / (lines.length * .92), L.h * .36);
-    lines.forEach(function (t, i) {
-      var y = L.ny + (i - (lines.length - 1) / 2) * px * .9 + px * .3, x = L.nx;
-      k.letters(t, face(px), x, y, { c: halo, a: Math.PI / 4, len: 8, group: 'sun' }, px * .12);
-    });
-    lines.forEach(function (t, i) {
-      var y = L.ny + (i - (lines.length - 1) / 2) * px * .9 + px * .3;
-      k.letters(t, face(px), L.nx, y, { c: ink, a: 0, len: 9, gap: 2, row: 3.2, width: 3, group: 'sun' }, 0);
-    });
-  }
-  function layout(w, h) {
-    var tall = w < h * .95, gut = clamp(w * .045, 20, 72);
-    var L = tall ? { cx: w * .5, cy: h * .37, s: Math.min(w * .96 / 470, h * .52 / 430), nx: gut, ny: h * .80, nw: w - gut * 2, nh: h * .27 }
-      : { cx: w * .70, cy: h * .5, s: Math.min(w * .50 / 470, h * .86 / 430), nx: gut, ny: h * .5, nw: w * .40, nh: h * .6 };
-    var py = tall ? h * .27 : h * .25, ph = tall ? Math.min(w * 1.05, h * .43) : Math.min(w * .383, h * .55);
-    L.photo = [0, py, w, ph]; L.w = w; L.h = h; L.tall = tall; L.gut = gut;
-    return L;
-  }
-  function cloth(L, u) { return new K.Cloth(L.w, L.h, { unit: u, seed: 9 }); }
-  function ground(k, L, c) { k.shape(K.rect(0, 0, L.w, L.h), { bare: 1, c: c, wave: [5, 260, .13], len: 10, gap: 11, row: 11, width: 2.1, vary: .03 }); }
-
-  var SCENES = [
-    // The Freshers' Reception photograph, turned into thread
-    { bg: '#006a4e', hub: function (L) { return [L.w / 2, L.photo[1] + L.photo[3] * .5]; }, draw: function (L, u, img) {
-      var k = cloth(L, u), b = L.photo, top = b[1] + b[3], room = L.h - top, one = !L.tall;
-      ground(k, L, '#12805f');
-      name(k, { h: L.h, nx: L.nx, ny: top + room * .5, nw: L.w - L.gut * 2, nh: room * (one ? .62 : .80) }, one ? ['Freshers’ Reception'] : ['Freshers’', 'Reception'], ['#ffcc33', '#ffcc33', '#ffe08a'], '#7a0019');
-      var out = k.sew();
-      out.main = out.main.filter(function (s) { return s[1] < b[1] - 6 || s[1] > top + 6; });
-      if (!img || !img.naturalWidth) return out;
-      // one stitch for each small patch of the photograph, lying along whatever is there
-      var c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), W = c.width = Math.round(b[2]), H = c.height = Math.round(b[3]), z = Math.max(W / img.naturalWidth, H / img.naturalHeight), dw = img.naturalWidth * z, dh = img.naturalHeight * z, d;
-      x.filter = 'brightness(1.12) saturate(1.2)'; x.drawImage(img, (W - dw) * .46, (H - dh) * .5, dw, dh);
-      try { d = x.getImageData(0, 0, W, H).data; } catch (e) { return out; } // opened as a local file
-      out.under.getContext('2d').drawImage(c, b[0], b[1], W, H);
-      function lum(px, py) { var i = (clamp(py | 0, 0, H - 1) * W + clamp(px | 0, 0, W - 1)) * 4; return d[i] * .5 + d[i + 1] * .35 + d[i + 2] * .15; }
-      var v = clamp(L.w / 2300, .54, .85), per = 10.4 * v, row = 3.9 * v, r = K.rng(6);
-      for (var py = 0, m = 0; py < H; py += row, m++) for (var px = (m % 2) * per / 2; px < W; px += per) {
-        var i = ((py | 0) * W + (px | 0)) * 4, gx = lum(px + 3, py) - lum(px - 3, py), gy = lum(px, py + 3) - lum(px, py - 3), a = Math.hypot(gx, gy) > 26 ? Math.atan2(gx, -gy) : (r() - .5) * .16;
-        out.main.push([b[0] + px, b[1] + py, a, 8.6 * v, d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, 0, 3.1 * v]);
-      }
-      return out;
-    } },
-
-    // Durga Puja: a dhak among kash grass and shiuli flowers
-    { bg: '#b3142c', hub: function (L) { return [L.cx, L.cy + 44 * L.s]; }, draw: function (L, u) {
-      var k = cloth(L, u), s = L.s, cx = L.cx, cy = L.cy + 44 * s, an = -.16, ca = Math.cos(an), sa = Math.sin(an), i, j;
-      ground(k, L, '#cf3048');
-      function P(x, y) { return [cx + (x * ca - y * sa) * s, cy + (x * sa + y * ca) * s]; }
-      function T(pts) { return pts.map(function (p) { return P(p[0], p[1]); }); }
-      [[-92, -.62, 168], [-60, -.42, 205], [-25, -.18, 216], [12, .05, 226], [48, .3, 212], [80, .55, 190], [108, .8, 160]].forEach(function (g) {
-        var x0 = cx + g[0] * s, y0 = cy - 60 * s, len = g[2] * s, pts = [];
-        for (j = 0; j <= 14; j++) { var q = j / 14; pts.push([x0 + Math.sin(g[1]) * len * q + g[1] * 34 * s * q * q, y0 - Math.cos(g[1]) * len * q]); }
-        k.line(pts, { c: '#a9c95f', width: 3, kind: LIFE.grass });
-        for (j = 5; j <= 14; j++) for (i = -1; i <= 1; i += 2) { var a = g[1] - Math.PI / 2 + i * .5, l = (36 - Math.abs(j - 8) * 3) * s; k.shape(K.leaf(pts[j][0], pts[j][1], a, l, 9 * s), { c: ['#fffdf5', '#efe9da'], a: a, len: 7, kind: LIFE.grass }); }
-      });
-      var top = K.curve([[-140, -58], [-70, -86], [0, -94], [70, -86], [140, -58]]), bot = K.curve([[140, 58], [70, 86], [0, 94], [-70, 86], [-140, 58]]);
-      k.shape(T(top.concat(bot)), { c: ['#ffc247', '#f7a51c'], a: an + Math.PI / 2, edge: '#5b0614' });
-      for (i = -3; i <= 2; i++) { var x = i * 42 + 21, e = Math.abs(x) * .07; k.shape(T([[x - 19, -84 + e], [x + 19, -84 + e], [x, 0]]), { c: '#0c7a5b', a: an, len: 7 }); k.shape(T([[x - 19, 84 - e], [x + 19, 84 - e], [x, 6]]), { c: '#0b6fa3', a: an, len: 7 }); }
-      k.line(T([[-140, 0], [140, 0]]), { c: '#7a0019', width: 4 });
-      [-140, 140].forEach(function (q) { var p = P(q, 0); k.shape(T(K.ellipse(q, 0, 22, 62)), { c: ['#fff3d6', '#f1dfb8'], ring: [p[0], p[1], 2.6], edge: '#5b0614' }); });
-      k.shape(T(K.ellipse(140, 0, 9, 25)), { c: '#3d0b18', a: an + 1.57 });
-      [[212, -112, 162, -12], [230, -42, 166, 16]].forEach(function (q) { for (j = -1; j <= 1; j++) k.line(T([[q[0], q[1] + j * 3], [q[2], q[3] + j * 3]]), { c: j ? '#d99a2b' : '#ffe9a8', width: 3.6, kind: LIFE.stick }); });
-      [[-190, 88, 1.1], [-146, 122, .85], [-98, 108, .75], [120, 118, 1], [178, 96, .8], [-200, -40, .8], [206, 40, .7], [60, 130, .7]].forEach(function (f) { flower(k, cx + f[0] * s, cy + f[1] * s, f[2] * s * 1.15, ['#ffffff', '#f3efe6'], '#ff8a2a', 6); });
-      name(k, L, ['Durga', 'Puja'], ['#fff3d6', '#fff3d6', '#ffffff'], '#7a0019');
-      return k.sew();
-    } },
-
-    // Eid: the thin moon everyone looks for, and lanterns to light the way
-    { bg: '#17275f', hub: function (L) { return [L.cx, L.cy]; }, draw: function (L, u) {
-      var k = cloth(L, u), s = L.s * 1.22, cx = L.cx, cy = L.cy, i, a, moon = [], r = K.rng(12);
-      ground(k, L, '#2f4a99');
-      for (i = 0; i <= 40; i++) { a = .62 + (TAU - 1.24) * i / 40; moon.push([cx + Math.cos(a) * 128 * s, cy + Math.sin(a) * 128 * s]); }
-      var x0 = 34, rr = 98, a0 = Math.atan2(Math.sin(.62) * 128, Math.cos(.62) * 128 - x0);
-      for (i = 0; i <= 40; i++) { a = TAU - a0 - (TAU - 2 * a0) * i / 40; moon.push([cx + (x0 + Math.cos(a) * rr) * s, cy + Math.sin(a) * rr * s]); }
-      k.shape(moon, { c: ['#ffe08a', '#ffcc33', '#ffd257'], ring: [cx, cy], edge: '#fff8ea' });
-      for (i = 0; i < (L.tall ? 26 : 46); i++) {
-        var x = r() * L.w, y = r() * L.h, z = (5 + r() * 9) * Math.min(1.3, s); if (Math.hypot(x - cx, y - cy) < 150 * s) continue;
-        k.line([[x - z, y], [x + z, y]], { c: '#ffe9a8', width: 2.4, len: z * 2 / u, kind: LIFE.star }); k.line([[x, y - z], [x, y + z]], { c: '#ffe9a8', width: 2.4, len: z * 2 / u, kind: LIFE.star });
-      }
-      (L.tall ? [[.12, .40, 1.0, '#e8303f'], [.90, .30, 1.15, '#ff8a2a'], [.76, .56, .85, '#e8607f'], [.27, .20, .75, '#f7a51c']]
-        : [[.455, .36, 1.1, '#e8303f'], [.95, .42, 1.35, '#ff8a2a'], [.885, .70, 1, '#e8607f'], [.53, .78, .85, '#f7a51c'], [.10, .17, .85, '#e8607f'], [.27, .13, .7, '#ff8a2a']]).forEach(function (q, n) {
-        var x = L.w * q[0], y = L.h * q[1], z = q[2] * L.s * 1.15, kd = LIFE.lantern + (n + 1) * .1;
-        function sh(p, o) { o.kind = kd; o.bare = 1; o.gap = 1.6; o.row = 3.3; k.shape(p, o); }
-        k.line([[x, 0], [x, y - 40 * z]], { c: '#ffe08a', width: 2.6, kind: kd });
-        sh([[x - 13 * z, y - 24 * z], [x, y - 40 * z], [x + 13 * z, y - 24 * z]], { c: '#ffcc33', a: 0 });
-        sh([[x - 13 * z, y - 24 * z], [x + 13 * z, y - 24 * z], [x + 26 * z, y + 4 * z], [x + 13 * z, y + 32 * z], [x - 13 * z, y + 32 * z], [x - 26 * z, y + 4 * z]], { c: [q[3], q[3], '#ffd257'], a: 0, edge: '#ffe08a' });
-        sh([[x - 9 * z, y + 32 * z], [x + 9 * z, y + 32 * z], [x, y + 54 * z]], { c: '#ffcc33', a: Math.PI / 2 });
-      });
-      name(k, L, ['Eid'], ['#ffcc33', '#ffcc33', '#ffe08a'], '#0b6fa3');
-      return k.sew();
-    } },
-
-    // Pohela Boishakh: red on white, and an owl mask like those in Dhaka's New Year parade
-    { bg: '#f7f4ea', light: true, hub: function (L) { return [L.cx, L.cy]; }, draw: function (L, u) {
-      var k = cloth(L, u), s = L.s * 1.04, cx = L.cx, cy = L.cy + 6 * L.s, i, m, bh = Math.max(16, 24 * L.s), y;
-      ground(k, L, '#e6dfcd');
-      function X(x) { return cx + x * s; } function Y(y) { return cy + y * s; }
-      // the red border of a new-year sari
-      y = L.h - bh * 1.7; k.shape(K.rect(0, y, L.w, L.h - y), { c: ['#c41f33', '#b0162b'], a: 0 });
-      for (i = 0; i < L.w + bh; i += bh * 1.1) k.shape([[i, y + 1], [i + bh * .5, y - bh * .8], [i + bh, y + 1]], { c: '#c41f33', a: 0, len: 6 });
-      for (i = bh * .55; i < L.w + bh; i += bh * 1.1) k.shape(K.ellipse(i, y + bh * .72, bh * .2, bh * .2), { c: '#fff3d6', ring: [i, y + bh * .72], len: 4 });
-      for (i = 0; i < 28; i++) { var a = i / 28 * TAU, up = Math.abs((a + Math.PI * 1.5) % TAU - Math.PI); if (up > .3 && up < 1.15) continue; /* the ears are here */ k.shape(K.leaf(X(Math.cos(a) * 122), Y(Math.sin(a) * 122), a, 66 * s, 27 * s), { c: ['#ffb52e', '#e8303f', '#0c7a5b', '#1493c9'][i % 4], a: a, len: 7, edge: '#4a0614', kind: LIFE.feather, bare: 1, gap: 1.8, row: 3.3 }); }
-      [-1, 1].forEach(function (d) { k.shape([[X(d * 30), Y(-108)], [X(d * 116), Y(-162)], [X(d * 112), Y(-48)]], { c: ['#7a0019', '#a62240'], a: d * -.9, edge: '#ffcc33' }); });
-      k.shape(K.ellipse(cx, cy, 128 * s, 128 * s), { c: ['#ff8a2a', '#ffb52e', '#ff8a2a', '#f27b2b'], ring: [cx, cy], edge: '#4a0614' });
-      for (m = 0; m < 3; m++) for (i = -2 + m * .5; i <= 2 - m * .5; i++) k.shape(K.ellipse(X(i * 27), Y(52 + m * 21), 13 * s, 17 * s, 0, Math.PI), { c: ['#ffcc33', '#e8303f', '#0c7a5b'][m], a: Math.PI / 2, len: 6, edge: '#4a0614' });
-      [-1, 1].forEach(function (d) {
-        var x = X(d * 54), y = Y(-24);
-        [[60, '#fff8ea'], [47, '#e8303f'], [38, '#fff8ea'], [24, '#0c7a5b'], [15, '#2a0a12']].forEach(function (r) { var eye = r[0] < 30; k.shape(K.ellipse(x, y, r[0] * s, r[0] * s), { c: r[1], ring: [x, y], len: 7, edge: r[0] === 60 ? '#4a0614' : null, kind: eye ? LIFE.eye : 0, bare: eye, gap: eye ? 1.2 : 3.4, row: eye ? 3 : 4.3 }); });
-        k.shape(K.ellipse(x - 5 * s, y - 6 * s, 4.5 * s, 4.5 * s), { c: '#ffffff', a: 0, len: 5, kind: LIFE.eye, bare: 1 });
-      });
-      k.shape([[X(-17), Y(2)], [X(17), Y(2)], [X(0), Y(52)]], { c: ['#7a0019', '#a62240'], a: Math.PI / 2, edge: '#ffcc33' });
-      flower(k, X(0), Y(-92), 1.05 * s, '#f9a9b8', '#ffcc33', 9);
-      name(k, L, ['Pohela', 'Boishakh'], ['#c41f33', '#c41f33', '#e8303f'], '#ffc247');
-      return k.sew();
-    } }
-  ];
-
-  /* ---------- the thread that keeps changing ---------- */
-
-  var VS = `#version 300 es
-  precision highp float;
-  layout(location=0) in vec2 q;
-  layout(location=1) in vec4 a0; layout(location=2) in vec4 c0;
-  layout(location=3) in vec4 a1; layout(location=4) in vec4 c1;
-  layout(location=5) in vec4 mv; // seed, order, width0, width1
-  uniform vec2 res, hub0, hub1; uniform float p, t, dpr, scale, look; uniform vec3 mouse; uniform vec4 beat;
-  out vec2 v; out vec3 col; out float len; out float wid; out float lift; out float ang; out float glint;
-  const float PI = 3.14159265;
-  vec4 live(vec4 a, float kd, float seed, vec2 hub, out float g) {
-    float k = floor(kd + .001), m = kd - k; g = 0.; vec2 o = a.xy;
-    if (k == 3.) { float up = clamp((hub.y - o.y)/res.y*2.2, 0., 1.); a.x += sin(t*1.1 + o.x*.006)*16.*up*scale; a.z += sin(t*1.1 + o.x*.006)*.07*up; }
-    else if (k == 6.) g = sin(t*(1.2 + seed*2.) + floor(o.x*.05)*3.)*.24;
-    else if (k == 11.) a.xy += vec2(-17., 15.)*scale*exp(-beat.z*9.)*beat.w;
-    else if (k == 12.) { float w = sin(t*.9 + m*40.)*.045; a.x += o.y*w; a.z -= w; g = .05 + .07*sin(t*1.7 + m*60.); }
-    else if (k == 13.) { vec2 d = mix(vec2(sin(t*.7)*300., 60.*sin(t*.43)), mouse.xy - hub, look); a.xy += d/max(1., length(d))*min(12., length(d)*.05)*scale; }
-    else if (k == 14.) { float w = sin(t*.5)*.10, c = cos(w), s = sin(w); vec2 d = o - hub; a.xy = hub + vec2(d.x*c - d.y*s, d.x*s + d.y*c); a.z += w; }
-    return a;
-  }
-  void main() {
-    float g0, g1, seed = mv.x;
-    vec4 A = live(a0, c0.w, seed, hub0, g0), B = live(a1, c1.w, seed, hub1, g1);
-    float lp = clamp(p*1.5 - mv.y*.5, 0., 1.), e = lp*lp*lp*(lp*(lp*6. - 15.) + 10.), hop = sin(PI*e);
-    vec2 d = B.xy - A.xy, pos = mix(A.xy, B.xy, e);
-    hop *= smoothstep(4., 70., length(d));
-    pos += vec2(-d.y, d.x)*hop*(.34 + .12*(seed - .5)) + vec2(sin(seed*40.), cos(seed*57.))*hop*20.*scale;
-    float da = mod(B.z - A.z + PI*.5, PI) - PI*.5;
-    ang = A.z + da*e + hop*(seed - .5)*5.;
-    len = mix(A.w, B.w, e); wid = mix(mv.z, mv.w, e);
-    col = mix(c0.rgb, c1.rgb, smoothstep(.25, .75, e)); glint = mix(g0, g1, e); lift = hop;
-    // a beat travels through the cloth
-    vec2 bd = pos - beat.xy; float br = length(bd), b = exp(-pow((br - beat.z*760.*scale)/(58.*scale), 2.))*exp(-beat.z*1.5)*beat.w;
-    pos += bd/max(1., br)*b*20.*scale; lift += b*.8; ang += b*(seed - .5)*.9;
-    // and so does a hand
-    vec2 md = pos - mouse.xy; float f = exp(-dot(md, md)/(95.*95.))*mouse.z;
-    pos += normalize(md + .001)*f*12.; lift += f*.7; ang += f*(seed - .5);
-    float sc = 1. + lift*.35; len *= sc; wid *= sc;
-    if (len < .4) { gl_Position = vec4(2.); return; }
-    v = q*vec2(len*.5 + wid + 3. + lift*9., wid*.5 + 3. + lift*9.);
-    float c = cos(ang), s = sin(ang); vec2 w = pos + mat2(c, s, -s, c)*v;
-    gl_Position = vec4(w.x/res.x*2. - 1., 1. - w.y/res.y*2., 0., 1.);
-  }`;
-
   function attribs(gl, list) {
     list.forEach(function (a) { gl.bindBuffer(gl.ARRAY_BUFFER, a[1]); gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[2], gl.FLOAT, false, a[3], a[4]); gl.vertexAttribDivisor(a[0], a[0] ? 1 : 0); });
   }
   function buffer(gl, data) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; }
-
-  function Year(canvas) {
-    var g = G.context(canvas), gl = g.gl, P = G.program(gl, VS, G.FS), Q = G.program(gl, G.BV, G.BF), W, H, D, L, N, vaos = [], bufs = [], tex = [], hubs, self = this;
-    var bg = gl.createVertexArray(); gl.bindVertexArray(bg); attribs(gl, [[0, g.quad, 2, 0, 0]]);
-    this.mouse = [-999, -999, 0]; this.look = 0; this.beat = [0, 0, 9, 0];
-    this.build = function (l, pics) {
-      L = l; W = l.w; H = l.h; D = G.sharp();
-      canvas.width = Math.round(W * D); canvas.height = Math.round(H * D);
-      bufs.forEach(function (b) { gl.deleteBuffer(b); }); vaos.forEach(function (v) { gl.deleteVertexArray(v); }); tex.forEach(function (t) { gl.deleteTexture(t); });
-      bufs = []; vaos = []; hubs = SCENES.map(function (s) { return s.hub(L); });
-      tex = pics.map(function (p) { gl.bindTexture(gl.TEXTURE_2D, null); return G.texture(gl, p.under); });
-      var r = K.rng(99), sizes = ['main', 'sun'].map(function (n) {
-        pics.forEach(function (p) { p[n].forEach(function (s) { s.o = s[0] / W + r() * .2; }); p[n].sort(function (a, b) { return a.o - b.o; }); });
-        return Math.max.apply(0, pics.map(function (p) { return p[n].length; }));
-      });
-      N = self.count = sizes[0] + sizes[1];
-      var seed = new Float32Array(N), at, k; for (at = 0; at < N; at++) seed[at] = r();
-      var data = pics.map(function () { return new Float32Array(N * 8); }), wid = pics.map(function () { return new Float32Array(N); });
-      pics.forEach(function (p, k) {
-        at = 0;
-        ['main', 'sun'].forEach(function (n, gi) {
-          for (var i = 0, prev = -1, m = sizes[gi], A = p[n]; i < m; i++, at++) {
-            var j = Math.floor(i * A.length / m), s = A[j]; if (!s) continue;
-            data[k].set([s[0], s[1], s[2], j === prev ? 0 : s[3], s[4], s[5], s[6], s[7]], at * 8); wid[k][at] = s[8]; prev = j; // two threads on one stitch: hide the second
-          }
-        });
-      });
-      var B = data.map(function (d) { return buffer(gl, d); }); bufs = B.slice();
-      for (k = 0; k + 1 < pics.length; k++) {
-        var mv = new Float32Array(N * 4), far = Math.hypot(W, H) * .75;
-        for (at = 0; at < N; at++) mv.set([seed[at], Math.min(1, Math.hypot(data[k][at * 8] - hubs[k + 1][0], data[k][at * 8 + 1] - hubs[k + 1][1]) / far + seed[at] * .15), wid[k][at], wid[k + 1][at]], at * 4);
-        var b = buffer(gl, mv), va = gl.createVertexArray(); bufs.push(b); vaos.push(va); gl.bindVertexArray(va);
-        attribs(gl, [[0, g.quad, 2, 0, 0], [1, B[k], 4, 32, 0], [2, B[k], 4, 32, 16], [3, B[k + 1], 4, 32, 0], [4, B[k + 1], 4, 32, 16], [5, b, 4, 16, 0]]);
-      }
-    };
-    this.draw = function (where, time) {
-      var k = Math.min(SCENES.length - 2, Math.floor(where)), p = where - k, h0 = hubs[k], h1 = hubs[k + 1], U;
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND);
-      gl.useProgram(Q); gl.bindVertexArray(bg); U = Q.u;
-      gl.uniform2f(U.res, W, H); gl.uniform1f(U.p, p); gl.uniform2f(U.light, .5, -.8); gl.uniform1f(U.intro, 1); gl.uniform3f(U.bloom, h1[0], h1[1], 1);
-      gl.uniform1i(U.u0, 0); gl.uniform1i(U.u1, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[k + 1]); gl.activeTexture(gl.TEXTURE0);
-      gl.uniform3fv(U.g0, K.hex(SCENES[k].bg)); gl.uniform3fv(U.g1, K.hex(SCENES[k + 1].bg)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(P); gl.bindVertexArray(vaos[k]); U = P.u;
-      gl.uniform2f(U.res, W, H); gl.uniform1f(U.p, p); gl.uniform1f(U.t, time); gl.uniform1f(U.dpr, D); gl.uniform1f(U.scale, L.s); gl.uniform1f(U.look, self.look);
-      gl.uniform2f(U.hub0, h0[0], h0[1]); gl.uniform2f(U.hub1, h1[0], h1[1]); gl.uniform2f(U.light, .5, -.8); gl.uniform3fv(U.mouse, self.mouse); gl.uniform4fv(U.beat, self.beat);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
-    };
-  }
 
   // Phones take the graphics memory back when you switch apps, and usually return it.
   function mend(canvas, live, lost, back, never) {
@@ -253,81 +28,17 @@
     canvas.addEventListener('webglcontextrestored', function () { if (!wait) return; clearTimeout(wait); wait = 0; canvas.style.visibility = ''; try { back(); } catch (e) { never(); } });
   }
 
-  /* ---------- Events ---------- */
-  var run = $('#events'), cv = $('#year'), head = $('#events-h'), photo = $('.year-photo'), drum = $('.drum');
-  var year = null, L = null, pics = null, inView = false, where = 0, last = 0, time = 0, sign = '', job = 0, asked = false, shown = -1, sinceBeat = 9, force = 0, hand = { x: -999, y: -999, on: 0, to: 0, look: 0 };
-  try { year = new Year(cv); } catch (e) { year = null; }
-
-  function build() {
-    var me = ++job, w = cv.clientWidth, h = cv.clientHeight, made = [];
-    if (!w || !h) return;
-    var l = layout(w, h), u = clamp(Math.sqrt(w * h / 1250000), .74, 1.6), b = l.photo;
-    ['left', 'top', 'width', 'height'].forEach(function (n, i) { photo.style[n] = b[i] + 'px'; });
-    var r = [105 * l.s, 1]; drum.style.left = l.cx - 165 * l.s + 'px'; drum.style.top = l.cy + 44 * l.s - r[0] + 'px'; drum.style.width = 330 * l.s + 'px'; drum.style.height = 2 * r[0] + 'px';
-    // one picture at a time, so that scrolling never waits for the sewing
-    (function next() {
-      if (me !== job) return;
-      if (made.length < SCENES.length) { made.push(SCENES[made.length].draw(l, u, photo)); setTimeout(next, 16); return; }
-      L = l; pics = made; sign = '';
-      if (year) { year.build(l, made); pics = [1]; }
-      cv.classList.add('ready');
-    })();
-  }
-  function begin() {
-    if (asked) return; asked = true; photo.loading = 'eager';
-    var ready = photo.decode ? photo.decode().catch(function () {}) : Promise.resolve();
-    Promise.all([ready, fonts('Eid')]).then(build);
-  }
-  function flat(i) { // no WebGL: the same pictures, sewn once and left still
-    var D = G.sharp(), c = cv.getContext('2d'); if (!c) return;
-    cv.width = L.w * D; cv.height = L.h * D; c.scale(D, D); c.fillStyle = SCENES[i].bg; c.fillRect(0, 0, L.w, L.h); c.drawImage(pics[i].under, 0, 0, L.w, L.h);
-    pics[i].main.concat(pics[i].sun).forEach(function (s) { K.thread2d(c, s); });
-  }
-  function step(now) {
-    requestAnimationFrame(step);
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!inView || !L) return;
-    if (K.slow && year) { flatten(); return; }
-    var r = run.getBoundingClientRect(), go = clamp(-r.top / Math.max(1, r.height - cv.clientHeight), 0, 1), calm = still(), n = SCENES.length - 1;
-    var to = Math.min(n, Math.floor(go * (n + .55) + .45));
-    // each step of the scroll sets off a whole change of picture, so it always lands on a finished one
-    if (calm || !year) where = to; else { var gap = to - where, by = dt * Math.max(.72, Math.abs(gap) * .95); where = Math.abs(gap) <= by ? to : where + Math.sign(gap) * by; time += dt; }
-    var now2 = Math.round(where);
-    if (now2 !== shown) {
-      if (now2 === 1 && shown >= 0 && !calm) hit(.55);
-      shown = now2; drum.hidden = shown !== 1; run.classList.toggle('light', !!SCENES[shown].light);
-    }
-    var o = clamp(1 - where * 7, 0, 1); photo.style.opacity = o; head.style.opacity = clamp(1 - where * 4, 0, 1); photo.style.visibility = o ? '' : 'hidden';
-    sinceBeat += dt; hand.on += (hand.to - hand.on) * (1 - Math.exp(-dt * 7)); hand.look += (hand.to - hand.look) * (1 - Math.exp(-dt * 4));
-    photo.style.setProperty('--glass', (calm ? 0 : 105 * hand.on).toFixed(1) + 'px');
-    var s = [where, L.w, L.h].join(); if ((calm || !year) && s === sign) return; sign = s;
-    if (!year) { flat(where); return; }
-    year.mouse = [hand.x, hand.y, calm ? 0 : hand.on]; year.look = calm ? 0 : hand.look;
-    year.beat[2] = sinceBeat; year.beat[3] = calm ? 0 : force; year.draw(where, time);
-  }
-  function hit(f, x, y) { sinceBeat = 0; force = f; if (year) { year.beat[0] = x === undefined ? L.cx + 138 * L.s : x; year.beat[1] = y === undefined ? L.cy + 22 * L.s : y; } }
-
-  // a dhak: a low skin and the crack of a cane stick
-  var audio = null;
-  function sound() {
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume();
-      var t = audio.currentTime + .01, o = audio.createOscillator(), v = audio.createGain(), n = audio.createBufferSource(), b = audio.createBuffer(1, 2400, audio.sampleRate), d = b.getChannelData(0), q = audio.createBiquadFilter(), z = audio.createGain();
-      for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
-      o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(74, t + .09); v.gain.setValueAtTime(.5, t); v.gain.exponentialRampToValueAtTime(.001, t + .5);
-      n.buffer = b; q.type = 'bandpass'; q.frequency.value = 1900; z.gain.value = .32;
-      o.connect(v).connect(audio.destination); n.connect(q).connect(z).connect(audio.destination); o.start(t); o.stop(t + .55); n.start(t);
-    } catch (e) {}
-  }
-  drum.addEventListener('click', function () { hit(1.25); sound(); });
-  run.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); hand.x = e.clientX - r.left; hand.y = e.clientY - r.top; hand.to = 1; var b = photo.getBoundingClientRect(); photo.style.setProperty('--x', e.clientX - b.left + 'px'); photo.style.setProperty('--y', e.clientY - b.top + 'px'); });
-  run.addEventListener('pointerleave', function () { hand.to = 0; });
-  ['pointerup', 'pointercancel'].forEach(function (n) { run.addEventListener(n, function (e) { if (e.pointerType !== 'mouse') hand.to = 0; }); });
-  // no thread to be had: sew each picture once, on a fresh canvas
-  function flatten() { year = null; var c = cv.cloneNode(); c.style.visibility = ''; cv.replaceWith(c); cv = c; L = null; if (asked) build(); }
-  mend(cv, function () { return year; }, function () { L = null; }, function () { year = new Year(cv); if (asked) build(); }, flatten);
-  near(run, function (v) { if (v) begin(); }, '150% 0px'); near(run, function (v) { inView = v; }, '10% 0px');
-  requestAnimationFrame(step);
+  /* ---------- Events: a row to swipe, or step through with the arrows ---------- */
+  var row = $('.row'), cards = [].slice.call(row.children), arrows = [].slice.call(document.querySelectorAll('.arrows button'));
+  function spot(c) { return c.offsetLeft - cards[0].offsetLeft; }
+  function ends() { arrows[0].disabled = row.scrollLeft < 8; arrows[1].disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8; }
+  arrows.forEach(function (b, side) {
+    b.addEventListener('click', function () {
+      var x = row.scrollLeft, next = side ? cards.filter(function (c) { return spot(c) > x + 8; })[0] : cards.filter(function (c) { return spot(c) < x - 8; }).pop();
+      if (next) row.scrollTo({ left: spot(next), behavior: still() ? 'auto' : 'smooth' });
+    });
+  });
+  row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
 
   /* ---------- days until Bangladesh Night ---------- */
   var night = $('#bangladesh-night'), q = night.dataset.date.split('-').map(Number), day = new Date(q[0], q[1] - 1, q[2]), today = new Date();
