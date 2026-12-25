@@ -50,25 +50,10 @@
 
       <div class="verse verse-3" data-verse="2">
         <h2><span lang="bn">এসো, বসো।</span> Come, sit with us.</h2>
+        <p class="actions"><a class="btn btn-plain" href="#events">See what’s in store for you</a></p>
       </div>
 
       <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
-    </div>
-  </section>
-
-  <section class="clock" id="call-home" aria-labelledby="clock-h">
-    <div class="cities">
-      <canvas id="cities" role="img" aria-label="Two embroidered skylines side by side: Minneapolis and its stone arch bridge, and Dhaka with palms, houses and a mosque dome by the river. The light in each follows the time there."></canvas>
-      <p class="tag tag-msp"><span>Minneapolis</span><time id="t-msp">8:00 PM</time></p>
-      <p class="tag tag-dac"><span>Dhaka</span><time id="t-dac">8:00 AM</time></p>
-    </div>
-    <div class="clock-bar">
-      <h2 id="clock-h">Is it too late to call <bn-w bn="বাড়ি">home?</bn-w></h2>
-      <div>
-        <p id="clock-say">Drag the button to line up the two cities.</p>
-        <label class="thread"><span class="vh">Time in Minneapolis</span><input type="range" id="clock-range" min="0" max="1439" step="1" value="1200"></label>
-        <div class="clock-foot"><button type="button" class="link" id="clock-now">Go to right now</button></div>
-      </div>
     </div>
   </section>
 
@@ -104,6 +89,45 @@
     </ul>
   </section>
 
+  <!-- The countdown. Change data-date for the next Bangladesh Night, and the place in night-where. -->
+  <section class="night" id="bangladesh-night" data-date="2027-04-17" aria-labelledby="night-h">
+    <div class="night-scroll" id="night-scroll"><div class="night-open">
+      <video id="dance" muted loop playsinline preload="none" poster="assets/img/dance-poster.webp" aria-label="A dancer in a pink satin skirt spins alone on a dark stage"><source src="assets/video/dance.mp4" type="video/mp4"></video>
+      <!-- data-at: the spot on the picture to center, where that goes on a wide stage, its width there, its width on a phone, its greatest height -->
+      <img class="act" src="assets/img/act-duet-1600.webp" srcset="assets/img/act-duet-900.webp 900w, assets/img/act-duet-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".54 .67 .72 1.12 .88" alt="A guitarist in a red checked shirt and a singer in a blue sari, seated side by side" loading="lazy">
+      <img class="act" src="assets/img/act-lalon-1600.webp" srcset="assets/img/act-lalon-900.webp 900w, assets/img/act-lalon-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".48 .69 1 1.7 .92" alt="A singer in a pink sari and rust hijab, one hand raised" loading="lazy">
+      <img class="act" src="assets/img/act-finale-1290.webp" srcset="assets/img/act-finale-900.webp 900w, assets/img/act-finale-1290.webp 1290w" sizes="(max-width: 860px) 150vw, 75vw" width="1290" height="700" data-at=".5 .645 .71 1.55 .68" alt="The whole cast holds hands in a line across the stage for the final bow" loading="lazy">
+      <canvas id="film" role="img"></canvas>
+      <div class="night-title">
+        <h2 id="night-h">Bangladesh Night</h2>
+        <p><span id="night-next">April 17</span> <span id="night-where">St. Paul Student Center</span></p>
+        <ul class="acts" role="list">
+          <li><button type="button">Dance</button></li>
+          <li><button type="button">Guitar and voice</button></li>
+          <li><button type="button">Lalon song</button></li>
+          <li><button type="button">Curtain call</button></li>
+        </ul>
+      </div>
+      <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
+    </div></div>
+  </section>
+
+  <section class="clock" id="call-home" aria-labelledby="clock-h">
+    <div class="cities">
+      <canvas id="cities" role="img" aria-label="Two embroidered skylines side by side: Minneapolis and its stone arch bridge, and Dhaka with palms, houses and a mosque dome by the river. The light in each follows the time there."></canvas>
+      <p class="tag tag-msp"><span>Minneapolis</span><time id="t-msp">8:00 PM</time></p>
+      <p class="tag tag-dac"><span>Dhaka</span><time id="t-dac">8:00 AM</time></p>
+    </div>
+    <div class="clock-bar">
+      <h2 id="clock-h">Is it too late to call <bn-w bn="বাড়ি">home?</bn-w></h2>
+      <div>
+        <p id="clock-say">Drag the button to line up the two cities.</p>
+        <label class="thread"><span class="vh">Time in Minneapolis</span><input type="range" id="clock-range" min="0" max="1439" step="1" value="1200"></label>
+        <div class="clock-foot"><button type="button" class="link" id="clock-now">Go to right now</button></div>
+      </div>
+    </div>
+  </section>
+
   <section class="ask" id="new-here" aria-labelledby="ask-h">
     <div class="ask-text">
       <h2 id="ask-h"><bn-w bn="নতুন">New</bn-w> to Minnesota?</h2>
@@ -128,29 +152,6 @@
         <li><img src="assets/img/board-farhana.webp" width="640" height="800" loading="lazy" alt="Syeda Farhana Haque in a pink hijab and embroidered salwar kameez"><b>Syeda Farhana Haque</b><span>Officer</span></li>
       </ul>
     </div>
-  </section>
-
-  <!-- The countdown. Change data-date for the next Bangladesh Night, and the place in night-where. -->
-  <section class="night" id="bangladesh-night" data-date="2027-04-17" aria-labelledby="night-h">
-    <div class="night-scroll" id="night-scroll"><div class="night-open">
-      <video id="dance" muted loop playsinline preload="none" poster="assets/img/dance-poster.webp" aria-label="A dancer in a pink satin skirt spins alone on a dark stage"><source src="assets/video/dance.mp4" type="video/mp4"></video>
-      <!-- data-at: the spot on the picture to center, where that goes on a wide stage, its width there, its width on a phone, its greatest height -->
-      <img class="act" src="assets/img/act-duet-1600.webp" srcset="assets/img/act-duet-900.webp 900w, assets/img/act-duet-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".54 .67 .72 1.12 .88" alt="A guitarist in a red checked shirt and a singer in a blue sari, seated side by side" loading="lazy">
-      <img class="act" src="assets/img/act-lalon-1600.webp" srcset="assets/img/act-lalon-900.webp 900w, assets/img/act-lalon-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".48 .69 1 1.7 .92" alt="A singer in a pink sari and rust hijab, one hand raised" loading="lazy">
-      <img class="act" src="assets/img/act-finale-1290.webp" srcset="assets/img/act-finale-900.webp 900w, assets/img/act-finale-1290.webp 1290w" sizes="(max-width: 860px) 150vw, 75vw" width="1290" height="700" data-at=".5 .645 .71 1.55 .68" alt="The whole cast holds hands in a line across the stage for the final bow" loading="lazy">
-      <canvas id="film" role="img"></canvas>
-      <div class="night-title">
-        <h2 id="night-h">Bangladesh Night</h2>
-        <p><span id="night-next">April 17</span> <span id="night-where">St. Paul Student Center</span></p>
-        <ul class="acts" role="list">
-          <li><button type="button">Dance</button></li>
-          <li><button type="button">Guitar and voice</button></li>
-          <li><button type="button">Lalon song</button></li>
-          <li><button type="button">Curtain call</button></li>
-        </ul>
-      </div>
-      <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
-    </div></div>
   </section>
 
   <section class="name" id="your-name" aria-labelledby="name-h">
