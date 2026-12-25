@@ -60,7 +60,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 2px
 #cloth { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .verse { position: absolute; left: max(var(--gut), (100vw - 84rem) / 2); top: clamp(6.5rem, 15vh, 10rem); max-width: none; color: var(--wine); }
 .verse h1 { font-size: clamp(2.9rem, min(5.7vw, 11.5vh), 6.9rem); font-stretch: 94%; line-height: .92; white-space: nowrap; letter-spacing: -.02em; }
-.verse h1 span { display: block; }
+.verse h1 span, .verse-2 span { display: block; }
 .verse p { margin-top: 1.1rem; max-width: 33rem; font-weight: 500; line-height: 1.38; font-size: 1.08em; }
 .verse .actions { margin-top: 1.5rem; max-width: none; }
 .verse-2, .verse-3 { color: #fff; }
@@ -69,7 +69,7 @@ html:not(.js) .journey { height: auto; } html:not(.js) .journey-stage { position
 .verse-2 { top: clamp(6rem, 13vh, 9rem); max-width: 56rem; }
 .verse-2 h2 { font-size: clamp(2.9rem, 1.1rem + 5vw, 6rem); }
 .verse-3 { top: 50%; transform: translateY(-46%); max-width: min(35rem, 40vw); }
-.verse-3 h2 span { display: block; font-size: 1.28em; line-height: 1.18; color: #ffcc33; }
+.verse-3 h2 span { display: block; font-size: min(1.28em, 6.6vw); line-height: 1.18; color: #ffcc33; }
 .verse-3 p { max-width: 30rem; }
 .motion { position: absolute; z-index: 3; right: var(--gut); bottom: 1.4rem; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgb(20 5 10 / .74); color: #fff; display: grid; place-items: center; }
 .motion i { width: 14px; height: 16px; border: solid #fff; border-width: 0 5px; } .motion[aria-pressed=true] i { width: 0; height: 0; margin-left: 4px; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent #fff; }
@@ -206,7 +206,7 @@ input[type=range]::-moz-range-thumb { width: 42px; height: 42px; border-radius: 
   .verse, .verse-3 { max-width: none; right: var(--gut); }
   .verse-1 { top: 6.2rem; }
   .verse h1 { font-size: clamp(2.25rem, 11.3vw, 5rem); white-space: normal; } .verse p { font-size: 1.05rem; margin-top: .8rem; } .verse .actions { margin-top: 1rem; }
-  .verse-3 { top: auto; bottom: 5.6rem; transform: none; } .verse-3 h2 { font-size: 2.3rem; }
+  .verse-3 { top: auto; bottom: 5.6rem; transform: none; } .verse-3 h2 { font-size: 2.3rem; } .verse-3 h2 span { font-size: 1.28em; } .verse-2 span { display: inline; }
   .journey .motion { bottom: auto; top: calc(100svh - 4.2rem); }
   .cities { height: 25rem; } .tag { top: 1rem; padding: .55rem .9rem .35rem; font-size: 1rem; } .tag time { font-size: 1.75rem; } .tag-dac { right: auto; left: var(--gut); text-align: left; top: calc(50% + 1rem); }
   .clock-bar { grid-template-columns: 1fr; padding: 1.8rem var(--gut) 1.6rem; } #clock-say { min-height: 3em; }
@@ -235,7 +235,7 @@ input[type=range]::-moz-range-thumb { width: 42px; height: 42px; border-radius: 
   .label-home span { display: none; } .verse h1 { font-size: 2.25rem; } .verse-1 { top: 5.6rem; } .verse .btn { padding: .7em .95em .6em; font-size: 1rem; }
 }
 /* phones on their side, and other short windows */
-@media (max-height: 520px) and (orientation: landscape) { .verse h1 { font-size: min(5.4vw, 13.5vh); white-space: nowrap; } .verse-1, .verse-2 { top: 4.9rem; right: auto; } .verse p { max-width: 27rem; font-size: .95rem; line-height: 1.25; margin-top: .5rem; } .verse-2 h2 { font-size: 2.4rem; } .verse-2 p { max-width: 15rem; }
+@media (max-height: 520px) and (orientation: landscape) { .verse h1 { font-size: min(5.4vw, 13.5vh); white-space: nowrap; } .verse-1, .verse-2 { top: 4.9rem; right: auto; } .verse p { max-width: 27rem; font-size: .95rem; line-height: 1.25; margin-top: .5rem; } .verse-2 h2 { font-size: 2.1rem; } .verse-2 span { display: block; }
   .verse-1, .verse-2 { top: 5.3rem; } .verse-3 { top: 5rem; bottom: auto; right: auto; max-width: 38vw; } .verse-3 h2 { font-size: 1.5rem; } .verse-3 p { font-size: .95rem; }
 }
 
