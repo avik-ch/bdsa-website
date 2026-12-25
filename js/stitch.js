@@ -211,7 +211,7 @@
     return {
       w: w, h: h, tall: tall, S: S,
       hy: h * (tall ? .71 : .645),
-      sun: tall ? [w * .74, h * .665, 92 * S] : [w * .715, h * .40, 122 * S],
+      sun: tall ? [w * .74, h * .665, 92 * S] : [w * .745, h * .40, 122 * S],
       boat: tall ? [w * .43, h * .825] : [w * .515, h * .79]
     };
   }
@@ -794,7 +794,7 @@ s2 = target(1, g[0], i, g[1]);
       function X(f) { return x0 + bw * f; }
       function sh(p, o) { return k.shape(p, o); }
       k.shape(rect(x0, y0, bw, bh), { bare: 1, c: '#ffffff', kind: 8, wave: [4, 240, .16], len: 11, gap: 9, row: 9, vary: .05, width: 2.1 });
-      var ax = tall ? X(.66) : X(.5), rx = tall ? bw * .27 : bw * .36, ry = tall ? bh * .56 : bh * .47;
+      var ax = tall ? X(.66) : X(.5), rx = tall ? bw * .27 : bw * .30, ry = tall ? bh * .56 : bh * .44;
       k.line(ellipse(ax, hy, rx, ry, Math.PI, TAU), { c: '#ffffff', kind: 10, len: 9, gap: 8, width: 2.4 });
       info.push({ c: [ax, hy], r: [rx, ry], orb: (tall ? 25 : 40) * Math.max(.8, S), x0: x0, x1: x0 + bw, y0: y0, y1: y0 + bh, hy: hy });
       for (i = 0; i < (tall ? 12 : 26); i++) {

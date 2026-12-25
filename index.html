@@ -19,11 +19,10 @@
 <a class="skip" href="#events">Skip to content</a>
 
 <header class="label">
-  <a class="label-home" href="#top" aria-label="BDSA, back to top"><img src="assets/img/logo.webp" width="40" height="49" alt=""><span>BDSA</span></a>
+  <a class="label-home" href="#top" aria-label="BDSA, Bangladeshi Student Association, University of Minnesota. Back to top"><img src="assets/img/logo.webp" width="40" height="49" alt=""><b>BDSA</b><span>Bangladeshi <u>Student Association</u> <i>University of Minnesota</i></span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" aria-label="Main">
     <a href="#events">Events</a>
-    <a href="#bangladesh-night">Bangladesh Night</a>
     <a href="#new-here">New to Minnesota?</a>
     <a class="if-room" href="#your-name">Your name in Bangla</a>
   </nav>
@@ -80,7 +79,7 @@
           </svg>
         </div></div>
         <div class="pitha">
-          <h3>Pitha Utshob</h3>
+          <h3>Pitha Utshob <small>Rice cake festival</small></h3>
           <div class="pitha-list" role="group" aria-label="What is on the plate">
             <button type="button" data-p="0" aria-pressed="true"><span lang="bn">পাটিসাপটা</span> Patishapta</button>
             <button type="button" data-p="1" aria-pressed="false"><span lang="bn">তেলের পিঠা</span> Teler pitha</button>
@@ -104,7 +103,7 @@
       </li>
       <li class="patch patch-boishakh">
         <canvas data-art="owl" role="img" aria-label="Embroidery of a bright owl mask ringed with paper feathers"></canvas>
-        <h3>Pohela Boishakh</h3>
+        <h3>Pohela Boishakh <small>Bengali New Year</small></h3>
       </li>
     </ul>
   </section>
@@ -177,6 +176,8 @@
     <h2 id="name-h">Your name, stitched in <bn-w bn="বাংলা">Bangla</bn-w></h2>
     <div class="field"><label for="name-en">Your name</label>
       <input id="name-en" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="Goldy"></div>
+    <div class="field field-bn"><label for="name-bn">In Bangla <span>(fix it if we got it wrong)</span></label>
+      <input id="name-bn" type="text" lang="bn" placeholder="গোল্ডি" maxlength="60" autocomplete="off" spellcheck="false"></div>
     <div class="hoop"><canvas id="name-cloth" width="1200" height="900" role="img" aria-label="Your name embroidered in Bangla"></canvas><i class="needle" id="needle" aria-hidden="true"></i></div>
     <div class="swatches" role="group" aria-label="Cloth color">
       <button type="button" data-cloth="0" aria-pressed="true" aria-label="Indigo cloth"></button>
@@ -184,8 +185,6 @@
       <button type="button" data-cloth="2" aria-pressed="false" aria-label="Green cloth"></button>
       <button type="button" data-cloth="3" aria-pressed="false" aria-label="White cloth"></button>
     </div>
-    <div class="field field-bn"><label for="name-bn">In Bangla <span>(fix it if we got it wrong)</span></label>
-      <input id="name-bn" type="text" lang="bn" placeholder="গোল্ডি" maxlength="60" autocomplete="off" spellcheck="false"></div>
     <div class="name-end">
       <button type="button" class="btn" id="name-save">Save the picture</button>
       <p class="fine" id="name-note" role="status"></p>
