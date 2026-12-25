@@ -268,13 +268,9 @@
   /* ---------- choose one of several ---------- */
   function choose(buttons, fn) {
     buttons.forEach(function (b) {
-      b.addEventListener('click', function () { buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); fn(+(b.dataset.p || b.dataset.cloth || 0)); });
+      b.addEventListener('click', function () { buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); fn(+(b.dataset.cloth || 0)); });
     });
   }
-  var pb = $$('.pitha-list button'), pp = $$('#plate-svg path');
-  function pick(i) { pp.forEach(function (p) { p.classList.toggle('on', +p.dataset.p === i); }); }
-  choose(pb, pick); pick(0);
-  pp.forEach(function (p) { p.addEventListener('click', function () { pb[+p.dataset.p].click(); }); });
 
   /* ---------- your name ---------- */
   var en = $('#name-en'), bn = $('#name-bn'), cv = $('#name-cloth'), needle = $('#needle');

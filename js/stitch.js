@@ -1053,5 +1053,5 @@ s2 = target(1, g[0], i, g[1]);
     pic.main.concat(pic.sun, pic.boat).forEach(function (s) { thread2d(c, s); });
   }
 
-  window.Kantha = { ease: ease, pass: pass, gl: { sharp: sharp, program: program, context: context, texture: texture, FS: FS, BV: BV, BF: BF }, Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
+  window.Kantha = { ease: ease, pass: pass, gl: { sharp: sharp, program: program, context: context, texture: texture, FS: FS }, Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
 })();
