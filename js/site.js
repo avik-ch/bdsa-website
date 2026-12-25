@@ -68,7 +68,7 @@
     if (spell < 900 || gaps.length < 5) return;
     var mid = gaps.sort(function (a, b) { return a - b; })[gaps.length >> 1]; gaps = []; spell = 0;
     if (mid < 45) return; // 30 a second is what phones allow when saving power
-    if (window.Kantha.ease()) stage.sharpen(); else { slow = true; flatten(); }
+    if (window.Kantha.ease()) stage.sharpen(); else { slow = window.Kantha.slow = true; flatten(); }
   }
   function flatten() { stage = null; var c = cloth.cloneNode(); cloth.replaceWith(c); cloth = c; flatNow = -1; }
   size();
@@ -94,43 +94,15 @@
   journey.addEventListener('pointercancel', function () { hand.to = 0; });
 
 
-  /* ---------- the dancer, in thread ---------- */
-  var dance = $('#dance'), film = $('#film'), open = $('.night-open'), run2 = $('#night-scroll'), danceIn = false, thread = null, FW = 0, FH = 0, filmStill = '', glass = { x: 0, y: 0, on: 0, to: 0 };
-  if (!calm.matches) try { thread = new window.Kantha.Film(film, dance); } catch (e) { thread = null; }
-  function noThread() { thread = null; film.hidden = true; open.classList.remove('sewn'); dance.style.clipPath = ''; }
-  if (!thread) noThread();
-  function filmFrame(now) {
-    if (!thread || !danceIn) return;
-    var w = film.clientWidth, h = film.clientHeight, vw = dance.videoWidth, vh = dance.videoHeight;
-    if (!vw) return;
-    if (w !== FW || Math.abs(h - FH) > 90) { FW = w; FH = h; thread.build(w, h); }
-    var r = run2.getBoundingClientRect(), p = clamp((-r.top / Math.max(1, r.height - innerHeight) - .1) / .6, 0, 1), k = Math.max(w / vw, h / vh), pos = parseFloat(getComputedStyle(dance).objectPosition) / 100;
-    if (paused) p = p < .5 ? 0 : 1; // paused means still, even while scrolling
-    glass.on = paused ? 0 : glass.on + (glass.to - glass.on) * .14;
-    var sign = [p, w, h, dance.currentTime].join();
-    if (paused && sign === filmStill) return;
-    thread.mouse = [glass.x, glass.y, glass.on];
-    var ok;
-    try { ok = thread.draw(p, now / 1000, [(w - vw * k) * pos, h - vh * k, vw * k, vh * k]); filmStill = ok ? sign : ''; } catch (e) { noThread(); return; } // opened as a local file, browsers keep video private
-    if (!ok) return;
-    open.classList.add('sewn');
-    dance.style.setProperty('--film', p < .01 ? 1 : clamp(p * 4, 0, 1));
-    dance.style.clipPath = p < .01 ? 'circle(' + (118 * glass.on).toFixed(1) + 'px at ' + glass.x + 'px ' + glass.y + 'px)' : 'none';
-  }
-  open.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = film.getBoundingClientRect(); glass.x = e.clientX - r.left; glass.y = e.clientY - r.top; glass.to = 1; });
-  open.addEventListener('pointerleave', function () { glass.to = 0; });
-
-  function playDance() { if (danceIn && !paused) { var p = dance.play(); if (p) p.catch(function () {}); } else dance.pause(); }
   function setPaused(v) {
     paused = v; still = '';
     motion.forEach(function (b) { b.setAttribute('aria-pressed', v); });
-    document.documentElement.classList.toggle('calm', v); playDance();
+    document.documentElement.classList.toggle('calm', v); document.dispatchEvent(new Event('calmchange'));
   }
   motion.forEach(function (b) { b.addEventListener('click', function () { setPaused(!paused); }); });
   if (calm.addEventListener) calm.addEventListener('change', function () { setPaused(calm.matches); });
-  seen(run2, function (v) { danceIn = v; playDance(); }, '200px');
   setPaused(paused);
-  (function loop(now) { requestAnimationFrame(loop); filmFrame(now || 0); cityFrame(now || 0); })();
+  (function loop(now) { requestAnimationFrame(loop); cityFrame(now || 0); })();
   requestAnimationFrame(frame);
 
   /* ---------- the label steps aside while you read down ---------- */
@@ -232,18 +204,6 @@
   $('#clock-now').addEventListener('click', function () { range.value = minutesIn('America/Chicago', new Date()); setClock(); });
   setClock();
 
-  /* ---------- days until Bangladesh Night ---------- */
-  var card = $('#next'), q = card.dataset.date.split('-').map(Number), night = new Date(q[0], q[1] - 1, q[2]), left = Math.round((night - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5), sure = card.dataset.confirmed === 'yes';
-  var when = night.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  if (left > 0) {
-    $('#count').dataset.text = left; $('#count').setAttribute('aria-label', left + ' days, in embroidered numbers');
-    $('#count-h').textContent = left === 1 ? 'day until Bangladesh Night' : 'days until Bangladesh Night';
-    $('#count-say').textContent = (sure ? '' : 'Likely ') + when + '.';
-    $('#night-next').textContent = 'Next: ' + (sure ? '' : 'likely ') + night.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '.';
-  } else if (left === 0) {
-    $('#count').dataset.text = 'আজ'; $('#count-h').textContent = 'Bangladesh Night is today'; $('#count-say').textContent = 'Come hungry.';
-  } else { $('#count').dataset.text = '?'; $('#count-h').textContent = 'Bangladesh Night'; $('#count-say').textContent = 'Next date coming soon.'; }
-
   /* ---------- the boat comes back at the very end ---------- */
   var shores = $('.shores'), ferry = $('#ferry');
   function sail() {
@@ -289,23 +249,13 @@
   /* ---------- choose one of several ---------- */
   function choose(buttons, fn) {
     buttons.forEach(function (b) {
-      b.addEventListener('click', function () { buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); fn(+(b.dataset.p || b.dataset.a || b.dataset.cloth || 0)); });
+      b.addEventListener('click', function () { buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); fn(+(b.dataset.p || b.dataset.cloth || 0)); });
     });
   }
   var pb = $$('.pitha-list button'), pp = $$('#plate-svg path');
   function pick(i) { pp.forEach(function (p) { p.classList.toggle('on', +p.dataset.p === i); }); }
   choose(pb, pick); pick(0);
   pp.forEach(function (p) { p.addEventListener('click', function () { pb[+p.dataset.p].click(); }); });
-
-  var shots = $$('#spot img');
-  var act = 0, spotShow = new Reveal($('#spot-film'));
-  choose($$('.acts button'), function (i) {
-    if (act === i) return;
-    act = i;
-    spotShow.play(shots[i], function () {
-      shots.forEach(function (s, j) { s.classList.toggle('on', j === i); if (j === i) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
-    });
-  });
 
   /* ---------- your name ---------- */
   var en = $('#name-en'), bn = $('#name-bn'), cv = $('#name-cloth'), needle = $('#needle');

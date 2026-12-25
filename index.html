@@ -72,57 +72,18 @@
     </div>
   </section>
 
-  <section class="quilt" id="events" aria-labelledby="events-h">
-    <header class="quilt-head">
+  <section class="year" id="events" aria-labelledby="events-h">
+    <div class="year-stage">
+      <canvas id="year" aria-hidden="true"></canvas>
       <h2 id="events-h">Good reasons to leave the library</h2>
-    </header>
-
-    <article class="patch patch-frame">
-      <img src="assets/img/lotus-frame-1600.webp" srcset="assets/img/lotus-frame-800.webp 800w, assets/img/lotus-frame-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 60vw" width="1600" height="1067" alt="Eight friends in saris, panjabis and flower crowns crowd into a blue photo frame painted with pink lotuses" loading="lazy">
-    </article>
-
-    <article class="patch patch-fresh">
-      <img src="assets/img/freshers-crowd-1800.webp" srcset="assets/img/freshers-crowd-900.webp 900w, assets/img/freshers-crowd-1800.webp 1800w" sizes="(max-width: 860px) 100vw, 66vw" width="1800" height="689" alt="Dozens of students packed together at the 2026 Freshers’ Reception, one holding a hand-drawn BDSA photo frame" loading="lazy">
-      <div>
-        <h3>Freshers’ Reception</h3>
-        <p>Our welcome party for new students.</p>
-      </div>
-    </article>
-
-    <article class="patch patch-art patch-puja">
-      <canvas data-art="dhak" role="img" aria-label="Embroidery of a dhak, the drum played at Durga Puja, with white kash grass and shiuli flowers"></canvas>
-      <div>
-        <h3>Durga Puja</h3>
-        <p>Long tables, full plates, plenty of singing.</p>
-      </div>
-    </article>
-
-    <article class="patch patch-art patch-eid">
-      <canvas data-art="eid" role="img" aria-label="Embroidery of a thin gold moon in a night sky with paper lanterns"></canvas>
-      <div>
-        <h3>Eid</h3>
-        <p>We celebrate together.</p>
-      </div>
-    </article>
-
-    <article class="patch patch-art patch-boishakh">
-      <canvas data-art="owl" role="img" aria-label="Embroidery of a bright owl mask ringed with paper feathers"></canvas>
-      <div>
-        <h3>Pohela Boishakh</h3>
-        <p>Bengali New Year.</p>
-      </div>
-    </article>
-
-    <!-- The countdown. Change data-date for the next Bangladesh Night, and data-confirmed to "yes" once it is settled. -->
-    <article class="patch patch-art patch-count" id="next" data-date="2027-04-17" data-confirmed="no">
-      <canvas id="count" class="stitched" data-art="days" data-text="2027" role="img" aria-label="Embroidered number"></canvas>
-      <div>
-        <h3 id="count-h">Bangladesh Night</h3>
-        <p id="count-say">Our biggest event of the year.</p>
-        <p class="actions"><a class="btn btn-plain" href="https://www.instagram.com/umn.bdsa/" target="_blank" rel="noopener">Follow on Instagram</a></p>
-      </div>
-    </article>
-
+      <h3>Freshers’ Reception</h3>
+      <img class="year-photo" src="assets/img/freshers-crowd-1800.webp" width="1800" height="689" alt="Dozens of students packed together at the 2026 Freshers’ Reception, one holding a hand-drawn BDSA photo frame" loading="lazy">
+      <h3>Durga Puja</h3>
+      <button class="drum" type="button" aria-label="Beat the dhak, the drum of Durga Puja" hidden></button>
+      <h3>Eid</h3>
+      <h3>Pohela Boishakh</h3>
+      <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
+    </div>
   </section>
 
   <section class="ask" id="new-here" aria-labelledby="ask-h">
@@ -179,31 +140,17 @@
     </div>
   </section>
 
-  <section class="night" id="bangladesh-night" aria-labelledby="night-h">
+  <!-- The countdown. Change data-date for the next Bangladesh Night. -->
+  <section class="night" id="bangladesh-night" data-date="2027-04-17" aria-labelledby="night-h">
     <div class="night-scroll" id="night-scroll"><div class="night-open">
       <video id="dance" muted loop playsinline preload="none" poster="assets/img/dance-poster.webp" aria-label="A dancer in a pink satin skirt spins alone on a dark stage"><source src="assets/video/dance.mp4" type="video/mp4"></video>
-      <canvas id="film" aria-hidden="true"></canvas>
+      <canvas id="film" role="img"></canvas>
       <div class="night-title">
         <h2 id="night-h">Bangladesh Night</h2>
-        <p>Great Hall, Coffman. Henna, a show, dinner. <span id="night-next"></span></p>
+        <p id="night-next">April 17</p>
       </div>
       <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
     </div></div>
-    <div class="programme">
-      <div class="acts" role="group" aria-label="Acts from 2026">
-        <button type="button" data-a="0" aria-pressed="true">Dance</button>
-        <button type="button" data-a="1" aria-pressed="false">Guitar and voice</button>
-        <button type="button" data-a="2" aria-pressed="false">Lalon song</button>
-        <button type="button" data-a="3" aria-pressed="false">Curtain call</button>
-      </div>
-      <div class="spot" id="spot">
-        <img class="on" src="assets/img/act-fusion-1200.webp" srcset="assets/img/act-fusion-700.webp 700w, assets/img/act-fusion-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 44vw" alt="A dancer in a ruffled lilac skirt turns barefoot on stage" loading="lazy" width="1200" height="1310">
-        <img src="assets/img/act-duet-1600.webp" srcset="assets/img/act-duet-900.webp 900w, assets/img/act-duet-1600.webp 1600w" sizes="(max-width: 860px) 138vw, 66vw" aria-hidden="true" alt="A guitarist in a red checked shirt and a singer in a blue sari, seated side by side" loading="lazy" width="1600" height="1067">
-        <img src="assets/img/act-lalon-1600.webp" srcset="assets/img/act-lalon-900.webp 900w, assets/img/act-lalon-1600.webp 1600w" sizes="(max-width: 860px) 138vw, 66vw" aria-hidden="true" alt="A singer in a pink sari and rust hijab, one hand raised" loading="lazy" width="1600" height="1067">
-        <img src="assets/img/act-finale-1290.webp" srcset="assets/img/act-finale-900.webp 900w, assets/img/act-finale-1290.webp 1290w" sizes="(max-width: 860px) 138vw, 66vw" aria-hidden="true" alt="The whole cast holds hands in a line across the stage for the final bow" loading="lazy" width="1290" height="700">
-        <canvas id="spot-film" aria-hidden="true"></canvas>
-      </div>
-    </div>
   </section>
 
   <section class="name" id="your-name" aria-labelledby="name-h">
@@ -254,5 +201,6 @@
 <script src="js/patches.js"></script>
 <script src="js/names.js"></script>
 <script src="js/site.js"></script>
+<script src="js/events.js"></script>
 </body>
 </html>
