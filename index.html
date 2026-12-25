@@ -25,7 +25,6 @@
     <a href="#events">Events</a>
     <a href="#bangladesh-night">Bangladesh Night</a>
     <a href="#new-here">New to Minnesota?</a>
-    <a class="only-menu" href="#pitha">Pitha Utshob</a>
     <a class="only-menu" href="#your-name">Your name in Bangla</a>
   </nav>
   <a class="btn btn-small" href="#join">Join us</a>
@@ -45,7 +44,8 @@
       </div>
 
       <div class="verse verse-2" data-verse="1">
-        <h2>From the land of <bn-w bn="নদী">rivers</bn-w> <span>to the land of <bn-w bn="হ্রদ">lakes.</bn-w></span></h2>
+        <h2><span class="from">From the land of <bn-w bn="নদী">rivers</bn-w></span> <span class="to">to the land of <bn-w bn="হ্রদ">lakes.</bn-w></span></h2>
+        <p class="to">Yes, it’s as <bn-w bn="ঠান্ডা">cold</bn-w> as you were told.</p>
       </div>
 
       <div class="verse verse-3" data-verse="2">
@@ -72,18 +72,36 @@
     </div>
   </section>
 
-  <section class="year" id="events" aria-labelledby="events-h">
-    <div class="year-stage">
-      <canvas id="year" aria-hidden="true"></canvas>
+  <section class="events" id="events" aria-labelledby="events-h">
+    <header>
       <h2 id="events-h">Good reasons to leave the library</h2>
-      <h3>Freshers’ Reception</h3>
-      <img class="year-photo" src="assets/img/freshers-crowd-1800.webp" width="1800" height="689" alt="Dozens of students packed together at the 2026 Freshers’ Reception, one holding a hand-drawn BDSA photo frame" loading="lazy">
-      <h3>Durga Puja</h3>
-      <button class="drum" type="button" aria-label="Beat the dhak, the drum of Durga Puja" hidden></button>
-      <h3>Eid</h3>
-      <h3>Pohela Boishakh</h3>
-      <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
-    </div>
+      <div class="arrows">
+        <button type="button" aria-label="Previous event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" aria-label="Next event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </header>
+    <ul class="row" role="list" tabindex="0" aria-labelledby="events-h">
+      <li class="patch patch-fresh">
+        <img src="assets/img/freshers-crowd-1800.webp" srcset="assets/img/freshers-crowd-900.webp 900w, assets/img/freshers-crowd-1800.webp 1800w" sizes="(max-width: 860px) 130vw, 70vw" width="1800" height="689" alt="Dozens of students packed together at the 2026 Freshers’ Reception, one holding a hand-drawn BDSA photo frame" loading="lazy">
+        <h3>Freshers’ Reception</h3>
+      </li>
+      <li class="patch patch-pitha">
+        <img src="assets/img/plate-1500.webp" srcset="assets/img/plate-800.webp 800w, assets/img/plate-1500.webp 1500w" sizes="(max-width: 860px) 80vw, 40vw" width="1500" height="2000" alt="A paper plate with a rolled crepe, a dark fried cake, white rice cakes and green and brown mashes, next to a bowl of dumplings in milk" loading="lazy">
+        <h3>Pitha Utshob</h3>
+      </li>
+      <li class="patch patch-puja">
+        <canvas data-art="dhak" role="img" aria-label="Embroidery of a dhak, the drum played at Durga Puja, with white kash grass and shiuli flowers"></canvas>
+        <h3>Durga Puja</h3>
+      </li>
+      <li class="patch patch-eid">
+        <canvas data-art="eid" role="img" aria-label="Embroidery of a thin gold moon in a night sky with paper lanterns"></canvas>
+        <h3>Eid</h3>
+      </li>
+      <li class="patch patch-boishakh">
+        <canvas data-art="owl" role="img" aria-label="Embroidery of a bright owl mask ringed with paper feathers"></canvas>
+        <h3>Pohela Boishakh</h3>
+      </li>
+    </ul>
   </section>
 
   <section class="ask" id="new-here" aria-labelledby="ask-h">
@@ -112,42 +130,24 @@
     </div>
   </section>
 
-  <section class="plate" id="pitha" aria-labelledby="plate-h">
-    <div class="plate-text">
-      <h2 id="plate-h">Pitha Utshob</h2>
-      <div class="pitha-list" role="group" aria-label="What is on the plate">
-        <button type="button" data-p="0" aria-pressed="true"><span lang="bn">পাটিসাপটা</span> Patishapta</button>
-        <button type="button" data-p="1" aria-pressed="false"><span lang="bn">তেলের পিঠা</span> Teler pitha</button>
-        <button type="button" data-p="2" aria-pressed="false"><span lang="bn">চিতই</span> Chitoi</button>
-        <button type="button" data-p="3" aria-pressed="false"><span lang="bn">ভর্তা</span> Bhorta</button>
-        <button type="button" data-p="4" aria-pressed="false"><span lang="bn">দুধ পুলি</span> Dudh puli</button>
-      </div>
-    </div>
-    <div class="plate-side"><div class="plate-photo">
-      <img src="assets/img/plate-1500.webp" srcset="assets/img/plate-800.webp 800w, assets/img/plate-1500.webp 1500w" sizes="(max-width: 860px) 100vw, 46vw" width="1500" height="2000" alt="A paper plate with a rolled crepe, a dark fried cake, white rice cakes and green and brown mashes, next to a bowl of dumplings in milk" loading="lazy">
-      <svg viewBox="0 0 300 400" id="plate-svg" aria-hidden="true">
-        <path data-p="0" d="M150 88 C170 84 190 92 189 104 L152 224 Q146 246 136 304 Q128 322 104 326 Q60 328 38 312 Q36 304 56 280 L102 212 Q128 160 150 88Z"/>
-        <path data-p="1" d="M13 190 C11 160 38 139 70 140 C102 141 122 160 122 184 C122 212 98 236 64 236 C34 236 14 216 13 190Z"/>
-        <path data-p="2" d="M173 176 C173 150 184 137 199 137 C214 138 223 155 222 178 C230 158 242 146 254 149 C267 153 270 174 266 198 C261 222 250 237 237 236 C226 234 219 222 218 202 C213 210 205 213 197 212 C182 209 174 195 173 176Z"/>
-        <path data-p="3" d="M183 233 C186 219 197 214 211 214 C216 228 226 238 240 238 C254 236 262 222 266 212 C280 214 286 226 282 240 C276 256 262 266 246 268 C226 270 212 262 200 252 C190 250 183 244 183 233Z"/>
-        <path data-p="3" d="M150 262 C146 250 154 240 166 243 C176 240 184 252 196 256 C214 262 226 276 244 282 C258 284 272 292 268 304 C258 312 246 304 238 312 C226 326 206 328 188 324 C166 326 142 312 140 294 C146 284 152 274 150 262Z"/>
-        <path data-p="4" d="M0 48 Q30 34 60 48 Q96 60 114 54 Q118 70 102 86 Q64 110 20 110 L0 104Z"/>
-      </svg>
-    </div>
-    <figure class="plate-cha">
-      <img src="assets/img/cha-1000.webp" srcset="assets/img/cha-600.webp 600w, assets/img/cha-1000.webp 1000w" sizes="(max-width: 860px) 60vw, 24vw" width="1000" height="1333" alt="A dozen paper cups of milky tea on a blue printed cloth" loading="lazy">
-    </figure>
-    </div>
-  </section>
-
-  <!-- The countdown. Change data-date for the next Bangladesh Night. -->
+  <!-- The countdown. Change data-date for the next Bangladesh Night, and the place in night-where. -->
   <section class="night" id="bangladesh-night" data-date="2027-04-17" aria-labelledby="night-h">
     <div class="night-scroll" id="night-scroll"><div class="night-open">
       <video id="dance" muted loop playsinline preload="none" poster="assets/img/dance-poster.webp" aria-label="A dancer in a pink satin skirt spins alone on a dark stage"><source src="assets/video/dance.mp4" type="video/mp4"></video>
+      <!-- data-at: the spot on the picture to center, where that goes on a wide stage, its width there, its width on a phone, its greatest height -->
+      <img class="act" src="assets/img/act-duet-1600.webp" srcset="assets/img/act-duet-900.webp 900w, assets/img/act-duet-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".54 .67 .72 1.12 .88" alt="A guitarist in a red checked shirt and a singer in a blue sari, seated side by side" loading="lazy">
+      <img class="act" src="assets/img/act-lalon-1600.webp" srcset="assets/img/act-lalon-900.webp 900w, assets/img/act-lalon-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".48 .69 1 1.7 .92" alt="A singer in a pink sari and rust hijab, one hand raised" loading="lazy">
+      <img class="act" src="assets/img/act-finale-1290.webp" srcset="assets/img/act-finale-900.webp 900w, assets/img/act-finale-1290.webp 1290w" sizes="(max-width: 860px) 150vw, 75vw" width="1290" height="700" data-at=".5 .645 .71 1.55 .68" alt="The whole cast holds hands in a line across the stage for the final bow" loading="lazy">
       <canvas id="film" role="img"></canvas>
       <div class="night-title">
         <h2 id="night-h">Bangladesh Night</h2>
-        <p id="night-next">April 17</p>
+        <p><span id="night-next">April 17</span> <span id="night-where">St. Paul Student Center</span></p>
+        <ul class="acts" role="list">
+          <li><button type="button">Dance</button></li>
+          <li><button type="button">Guitar and voice</button></li>
+          <li><button type="button">Lalon song</button></li>
+          <li><button type="button">Curtain call</button></li>
+        </ul>
       </div>
       <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
     </div></div>

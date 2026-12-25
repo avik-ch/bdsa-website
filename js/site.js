@@ -20,7 +20,7 @@
     var w = cloth.clientWidth, h = cloth.clientHeight;
     // phones resize as the address bar slides away: do not re-sew for that
     if (w === W && Math.abs(h - H) < 130) return;
-    W = w; H = h; flatNow = -1; still = '';
+    W = w; H = h; flatNow = -1; still = ''; ride = null;
     if (stage) stage.build(W, H);
   }
   function target() {
@@ -28,15 +28,35 @@
     if (p < .5) return clamp((p - .06) / .28, 0, 1);
     return 1 + clamp((p - .60) / .28, 0, 1);
   }
+  // The first line of slide two waits on slide one, at the right. It rides the scenery to the left edge, stops, and the rest of the sentence joins it.
+  var from = $('.verse-2 .from'), lake = $$('.verse-2 .to'), ride = null;
+  function measure() {
+    var a = verses[0], b = verses[1], tall = W < H * .85, k = tall ? .72 : .5, short = H < 520 && !tall;
+    ride = { k: k, x: W - 2 * b.offsetLeft - from.offsetWidth * k, y: tall ? a.offsetTop + a.offsetHeight + 26 - b.offsetTop : 0, mid: b.offsetLeft + from.offsetWidth / 2, short: short };
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ride = null; });
+  function reach(el, yes) { if (el._on !== yes) { el._on = yes; $$('bn-w', el).forEach(function (b) { b.tabIndex = yes ? 0 : -1; }); } } // tab only to words on screen
   function showVerses(w) {
-    var pan = w < 1 ? window.Kantha.pass(w) : 1, slide = stage && !paused; // the first two are sewn to the sky, so they travel with it
-    [slide ? clamp((.62 - pan) * 4, 0, 1) : clamp(2.6 - w * 6.5, 0, 1), slide && w < 1 ? clamp((pan - .4) * 4, 0, 1) : clamp((w < 1 ? 3.2 : 2.6) - Math.abs(w - 1) * 6.5, 0, 1), clamp(2.7 - (2 - w) * 6.5, 0, 1)].forEach(function (o, i) {
+    if (!ride) measure();
+    var pan = w >= 1 ? 1 : stage ? window.Kantha.pass(w) : Math.round(w);
+    [clamp((.62 - pan) * 4, 0, 1), clamp(2.6 - (w - 1) * 6.5, 0, 1), clamp(2.7 - (2 - w) * 6.5, 0, 1)].forEach(function (o, i) {
       if (stage) stage.quiet = i ? Math.max(stage.quiet, o) : o;
       var v = verses[i]; o = ease(o);
-      v.style.opacity = o; if ((o > .5) !== v._on) { v._on = o > .5; v.style.pointerEvents = v._on ? 'auto' : 'none'; $$('a, bn-w', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
-      if (slide && i < 2 && w < 1) v.style.translate = ((i - pan) * W).toFixed(1) + 'px 0';
+      v.style.opacity = o; v.style.visibility = o ? '' : 'hidden';
+      if ((o > .5) !== v._on) { v._on = o > .5; if (i !== 1) v.style.pointerEvents = v._on ? 'auto' : 'none'; if (i !== 1) $$('a, bn-w', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
+      if (!i) v.style.translate = (-pan * W).toFixed(1) + 'px 0';
+      else if (i === 1 && w < 1) v.style.translate = '0 ' + (ride.y * (1 - ease(clamp((pan - .55) / .45, 0, 1)))).toFixed(1) + 'px';
       else v.style.translate = '0 ' + ((i - w) * 60 * (1 - o)).toFixed(1) + 'px';
     });
+    if (w > 1.5) { [from].concat(lake).forEach(function (e) { reach(e, false); }); return; }
+    var d = ride.x - pan * W, x = pan === 1 ? 0 : (d + Math.sqrt(d * d + 900 * pan)) / 2, k = ride.k + (1 - ride.k) * ease(clamp(pan / .75, 0, 1));
+    var night = clamp((x + ride.mid * k - (1 - pan) * W) / (W * .14) + .5, 0, 1);
+    from.style.transform = 'translate(' + x.toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
+    from.style.color = 'rgb(' + [74, 6, 20].map(function (c) { return Math.round(c + (255 - c) * night); }).join() + ')';
+    from.classList.toggle('lit', night > .5);
+    from.style.opacity = ride.short ? clamp(pan * 6 - .6, 0, 1) : 1;
+    lake.forEach(function (e) { e.style.transform = 'translate(' + ((1 - pan) * W).toFixed(1) + 'px,0)'; });
+    reach(from, w < 1.3 && (!ride.short || pan > .25)); lake.forEach(function (e) { reach(e, w < 1.3 && pan > .8); });
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -252,13 +272,9 @@
   /* ---------- choose one of several ---------- */
   function choose(buttons, fn) {
     buttons.forEach(function (b) {
-      b.addEventListener('click', function () { buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); fn(+(b.dataset.p || b.dataset.cloth || 0)); });
+      b.addEventListener('click', function () { buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); fn(+(b.dataset.cloth || 0)); });
     });
   }
-  var pb = $$('.pitha-list button'), pp = $$('#plate-svg path');
-  function pick(i) { pp.forEach(function (p) { p.classList.toggle('on', +p.dataset.p === i); }); }
-  choose(pb, pick); pick(0);
-  pp.forEach(function (p) { p.addEventListener('click', function () { pb[+p.dataset.p].click(); }); });
 
   /* ---------- your name ---------- */
   var en = $('#name-en'), bn = $('#name-bn'), cv = $('#name-cloth'), needle = $('#needle');
