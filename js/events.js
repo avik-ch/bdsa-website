@@ -50,9 +50,9 @@
   /* ---------- days until Bangladesh Night ---------- */
   var night = $('#bangladesh-night'), q = night.dataset.date.split('-').map(Number), day = new Date(q[0], q[1] - 1, q[2]), today = new Date();
   var left = Math.round((day - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5), film = $('#film'), dance = $('#dance'), open = $('.night-open'), scroll = $('#night-scroll');
-  var count = left > 0 ? [String(left), left === 1 ? 'day' : 'days'] : left === 0 ? ['আজ'] : null;
+  var count = left > 0 ? [String(left), left === 1 ? 'day remaining' : 'days remaining'] : left === 0 ? ['আজ'] : null;
   $('#night-next').textContent = left > 0 ? day.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : left === 0 ? 'Bangladesh Night is today.' : 'Next date coming soon.'; if (left < 0) $('#night-where').hidden = true;
-  if (left > 0) film.setAttribute('aria-label', left + (left === 1 ? ' day' : ' days') + ' to go, in embroidered numbers'); else film.setAttribute('aria-hidden', 'true');
+  if (left > 0) film.setAttribute('aria-label', count.join(' ') + ', in embroidered letters'); else film.setAttribute('aria-hidden', 'true');
 
   /* Every stitch on the stage looks up the picture under it: brightness sets its
      length and the slope of the brightness its direction. They only show under a
@@ -93,7 +93,7 @@
       var u = clamp(w / 2300, .5, .85), r = K.rng(6), all = [], per = 10.6 * u, row = 3.9 * u, x, y, m;
       for (y = h * .14, m = 0; y < h + row; y += row, m++) for (x = -(m % 2) * per / 2; x < w + per; x += per)
         all.push([x + (r() - .5) * 1.4, y + (r() - .5) * 1.1, (r() - .5) * .16, 8.2 * u * (.85 + r() * .3), 0, 0, 0, 0, r(), 3 * u]);
-      digits.forEach(function (s) { all.push([s[0], s[1], s[2], s[3], s[4], s[5], s[6], 1, r(), 3]); });
+      digits.forEach(function (s) { all.push([s[0], s[1], s[2], s[3], s[4], s[5], s[6], 1, r(), s[8]]); });
       n = all.length; var d = new Float32Array(n * 10); all.forEach(function (a, i) { d.set(a, i * 10); });
       if (va) { gl.deleteVertexArray(va); gl.deleteBuffer(b1); }
       b1 = buffer(gl, d); va = gl.createVertexArray(); gl.bindVertexArray(va); attribs(gl, [[0, g.quad, 2, 0, 0], [1, b1, 4, 40, 0], [2, b1, 4, 40, 16], [3, b1, 2, 40, 32]]);
@@ -116,17 +116,21 @@
     };
   }
 
-  // The number and the word under it, on the right of the stage
+  // The number, and what it counts in finer thread under it, on the right of the stage
   function digits(w, h) {
     if (!count) return [];
-    var tall = w < h * .95, k = new K.Cloth(w, h, { unit: clamp(Math.sqrt(w * h / 1250000), .74, 1.5), seed: 5 }), cx = w * (tall ? .5 : .69), room = w * (tall ? .84 : .46);
-    pen.font = face(100); var px = Math.min(100 * room / pen.measureText(count[0]).width, h * (tall ? .36 : .56)), small = px * .30, mid = h * (tall ? .33 : .47);
-    [[count[0], px, mid + px * .30], [count[1], small, mid + px * .30 + small * 1.05]].forEach(function (r) {
-      if (!r[0]) return; pen.font = face(r[1]); var x = cx - pen.measureText(r[0]).width / 2;
-      k.letters(r[0], face(r[1]), x, r[2], { c: ['#c41f4f', '#e8307a'], a: Math.PI / 4, len: 8 }, r[1] * .11);
-      k.letters(r[0], face(r[1]), x, r[2], { c: ['#ffcc33', '#ffcc33', '#ffe08a'], a: 0, len: 9, gap: 2, row: 3.2, width: 3 }, 0);
-    });
-    return k.sew().main;
+    var tall = w < h * .95, cx = w * (tall ? .5 : .69), room = w * (tall ? .84 : .46), out = [];
+    function wide(t) { pen.font = face(100); return pen.measureText(t).width / 100; }
+    function sew(t, px, y, unit, edge) {
+      var k = new K.Cloth(w, h, { unit: unit, seed: 5 }), x = cx - wide(t) * px / 2;
+      if (edge) k.letters(t, face(px), x, y, { c: ['#c41f4f', '#e8307a'], a: Math.PI / 4, len: 8 }, px * .11);
+      k.letters(t, face(px), x, y, { c: ['#ffcc33', '#ffcc33', '#ffe08a'], a: 0, len: 9, gap: 2, row: 3.2, width: 3 }, 0);
+      k.sew().main.forEach(function (s) { if (edge) s[8] = 3; out.push(s); });
+    }
+    var px = Math.min(room / wide(count[0]), h * (tall ? .36 : .56)), y = h * (tall ? .33 : .45) + px * .30;
+    sew(count[0], px, y, clamp(Math.sqrt(w * h / 1250000), .74, 1.5), true);
+    if (count[1]) { var small = Math.min(px * .34, room / wide(count[1])); sew(count[1], small, y + px * .07 + small, small / 78, false); }
+    return out;
   }
 
   /* The programme. Scrolling moves from the number to each act in turn, each a clean
