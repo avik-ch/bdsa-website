@@ -668,6 +668,11 @@
 
   function unit(w, h) { return Math.max(.8, Math.min(1.7, Math.sqrt(w * h / 1250000))); }
 
+  // pixels per CSS pixel. A machine that cannot keep up draws fewer of them.
+  var cap = 2;
+  function sharp() { return Math.min(window.devicePixelRatio || 1, cap); }
+  function ease() { var d = sharp(); if (d <= .6) return false; cap = d > 1 ? 1 : .6; return true; }
+
   function Stage(canvas) {
     var gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('no webgl2');
@@ -681,8 +686,7 @@
 
     this.build = function (w, h) {
       W = w; H = h; L = layout(w, h);
-      D = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(w * D); canvas.height = Math.round(h * D);
+      self.sharpen();
       var u = unit(w, h), pics = [morning(w, h, u), evening(w, h, u), gathering(w, h, u)], set;
       tex.forEach(function (t) { gl.deleteTexture(t); });
       tex = pics.map(function (p) {
@@ -708,6 +712,7 @@
         });
       }
     };
+    this.sharpen = function () { D = sharp(); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D); };
     // where: 0 = river morning, 1 = Minneapolis evening, 2 = lotus
     this.draw = function (where, time, intro) {
       var seg = where >= 1 ? 1 : 0, p = Math.min(1, where - seg);
@@ -902,8 +907,8 @@
     var bg = gl.createVertexArray(); gl.bindVertexArray(bg); gl.bindBuffer(gl.ARRAY_BUFFER, g.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.mouse = [-999, -999, 0];
     this.build = function (w, h, t) {
-      W = w; H = h; tall = t; var D = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(w * D); canvas.height = Math.round(h * D); this.D = D;
+      W = w; H = h; tall = t; var D = this.D = sharp();
+      canvas.width = Math.round(w * D); canvas.height = Math.round(h * D);
       scene = cities(w, h, tall ? .8 : unit(w, h) * .95, tall);
       if (tex) { gl.deleteTexture(tex); gl.deleteBuffer(mesh.b); gl.deleteVertexArray(mesh.va); }
       tex = texture(gl, scene.pic.under);
@@ -963,7 +968,7 @@
     this.source = source; tone = tone || [.48, 1.5, 1];
     this.mouse = [-999, -999, 0];
     this.build = function (w, h) {
-      W = w; H = h; var D = this.D = Math.min(window.devicePixelRatio || 1, 2);
+      W = w; H = h; var D = this.D = sharp();
       canvas.width = Math.round(w * D); canvas.height = Math.round(h * D);
       var u = Math.max(.5, Math.min(.85, w / 2300)), r = rng(6), L = [], len = 8.2 * u, per = 10.6 * u, row = 3.9 * u;
       for (var y = 0, m = 0; y < h + row; y += row, m++) for (var x = -(m % 2) * per / 2; x < w + per; x += per) L.push([x + (r() - .5) * 1.4, y + (r() - .5) * 1.1, (r() - .5) * .16, len * (.85 + r() * .3), 0, 0, 0, 0, 3.0 * u]);
@@ -1002,5 +1007,5 @@
     pic.main.concat(pic.sun, pic.boat).forEach(function (s) { thread2d(c, s); });
   }
 
-  window.Kantha = { Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
+  window.Kantha = { ease: ease, Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
 })();
