@@ -8,7 +8,7 @@
   --marigold: #ffb52e; --sun: #e8303f; --maroon: #7a0019; --wine: #4a0614;
   --leaf: #006a4e; --pond: #0b6a9c; --night: #182b63; --lotus: #f9a9b8; --petal: #ffe3e2;
   --cotton: #f7f8f4; --ink: #2a0a12;
-  --gut: clamp(1.25rem, 4.5vw, 4.5rem);
+  --gut: max(clamp(1.25rem, 4.5vw, 4.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* clear of the notch when a phone is on its side */
   --weave: repeating-linear-gradient(0deg, rgb(255 255 255 / .035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / .035) 0 1px, transparent 1px 3px);
   --st-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='3'%3E%3Cg stroke='%23000' stroke-opacity='.22' transform='translate(.6 1.2)'%3E%3Cpath id='a' d='M22 4h10M22 50h10M4 22v10M50 22v10M6 11l5-5M43 6l5 5M6 43l5 5M43 48l5-5'/%3E%3C/g%3E%3Cpath stroke='%23fff' d='M22 4h10M22 50h10M4 22v10M50 22v10M6 11l5-5M43 6l5 5M6 43l5 5M43 48l5-5'/%3E%3C/g%3E%3C/svg%3E");
   --st-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='3'%3E%3Cpath stroke='%23000' stroke-opacity='.25' transform='translate(.6 1.2)' d='M22 4h10M22 50h10M4 22v10M50 22v10M6 11l5-5M43 6l5 5M6 43l5 5M43 48l5-5'/%3E%3Cpath stroke='%23ffc93d' d='M22 4h10M22 50h10M4 22v10M50 22v10M6 11l5-5M43 6l5 5M6 43l5 5M43 48l5-5'/%3E%3C/g%3E%3C/svg%3E");
@@ -125,7 +125,7 @@ html:not(.js) .year, html:not(.js) .year-stage { height: auto; } html:not(.js) .
 .night-open { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .night-open video, #film { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
 .night-open video { object-fit: cover; object-position: 40% 100%; } .night-open video { -webkit-mask: linear-gradient(transparent 19%, #000 34%); mask: linear-gradient(transparent 19%, #000 34%); }
-.night-open.sewn video { opacity: 0; }
+.night-open.sewn video { opacity: 0; } .night-open.plain :is(video, #film) { transition: opacity .6s; }
 .night-title { position: absolute; left: var(--gut); right: var(--gut); top: 50%; transform: translateY(-54%); }
 .night-title h2 { max-width: 5ch; font-size: clamp(3rem, 7.1vw, 8.5rem); line-height: .88; }
 .night-title a { color: #ffb3cb; } .night-title p { width: 19rem; max-width: 30%; margin-top: 1.2rem; font-weight: 700; font-size: 1.35em; line-height: 1.25; }
@@ -202,11 +202,16 @@ html:not(.js) .year, html:not(.js) .year-stage { height: auto; } html:not(.js) .
   .plate-photo { aspect-ratio: 1; } .plate-photo img { height: 100%; object-fit: cover; object-position: 50% 32%; } .plate-photo svg { inset: -10.67% 0 auto; height: 133.33%; }
 }
 
+/* from here up the two cities sit side by side, so each time goes over its own city */
+@media (min-width: 620px) and (max-width: 860px) { .tag-dac { top: 1rem; left: auto; right: var(--gut); text-align: right; } }
+@media (max-width: 860px) { .clock-foot .link { min-height: 44px; } }
+@media (max-width: 400px) and (max-height: 600px) { .verse-3 { bottom: 4.4rem; } }
+
 @media (max-width: 359px) {
   .label-home span { display: none; } .verse h1 { font-size: 2.25rem; } .verse-1 { top: 5.6rem; } .verse .btn { padding: .7em .95em .6em; font-size: 1rem; }
 }
 /* phones on their side, and other short windows */
-@media (max-height: 520px) and (orientation: landscape) { .night-open video { height: 100%; top: 0; object-position: 40% 100%; -webkit-mask: none; mask: none; } .night-title { top: 50%; bottom: auto; transform: translateY(-50%); } .night-title h2 { max-width: 5ch; font-size: 2.8rem; } .verse h1 { font-size: min(5.4vw, 13.5vh); white-space: nowrap; } .verse-1, .verse-2 { top: 4.9rem; right: auto; } .verse p { max-width: 27rem; font-size: .95rem; line-height: 1.25; margin-top: .5rem; } .verse-2 h2 { font-size: 2.4rem; }
+@media (max-height: 520px) and (orientation: landscape) { .year h2 { bottom: 79%; } .night-open video { height: 100%; top: 0; object-position: 40% 100%; -webkit-mask: none; mask: none; } .night-title { top: 50%; bottom: auto; transform: translateY(-50%); } .night-title h2 { max-width: 5ch; font-size: 2.8rem; } .verse h1 { font-size: min(5.4vw, 13.5vh); white-space: nowrap; } .verse-1, .verse-2 { top: 4.9rem; right: auto; } .verse p { max-width: 27rem; font-size: .95rem; line-height: 1.25; margin-top: .5rem; } .verse-2 h2 { font-size: 2.4rem; } .verse-2 p { max-width: 15rem; }
   .verse-1, .verse-2 { top: 5.3rem; } .verse-3 { top: 5rem; bottom: auto; right: auto; max-width: 38vw; } .verse-3 h2 { font-size: 1.5rem; } .verse-3 p { font-size: .95rem; }
 }
 

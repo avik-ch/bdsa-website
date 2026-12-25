@@ -202,7 +202,7 @@
     var bg = gl.createVertexArray(); gl.bindVertexArray(bg); attribs(gl, [[0, g.quad, 2, 0, 0]]);
     this.mouse = [-999, -999, 0]; this.look = 0; this.beat = [0, 0, 9, 0];
     this.build = function (l, pics) {
-      L = l; W = l.w; H = l.h; D = Math.min(window.devicePixelRatio || 1, 2);
+      L = l; W = l.w; H = l.h; D = G.sharp();
       canvas.width = Math.round(W * D); canvas.height = Math.round(H * D);
       bufs.forEach(function (b) { gl.deleteBuffer(b); }); vaos.forEach(function (v) { gl.deleteVertexArray(v); }); tex.forEach(function (t) { gl.deleteTexture(t); });
       bufs = []; vaos = []; hubs = SCENES.map(function (s) { return s.hub(L); });
@@ -246,6 +246,13 @@
     };
   }
 
+  // Phones take the graphics memory back when you switch apps, and usually return it.
+  function mend(canvas, live, lost, back, never) {
+    var wait = 0;
+    canvas.addEventListener('webglcontextlost', function (e) { if (!live()) return; e.preventDefault(); canvas.style.visibility = 'hidden'; lost(); wait = setTimeout(function () { wait = 0; never(); }, 2500); });
+    canvas.addEventListener('webglcontextrestored', function () { if (!wait) return; clearTimeout(wait); wait = 0; canvas.style.visibility = ''; try { back(); } catch (e) { never(); } });
+  }
+
   /* ---------- Events ---------- */
   var run = $('#events'), cv = $('#year'), head = $('#events-h'), photo = $('.year-photo'), drum = $('.drum');
   var year = null, L = null, pics = null, inView = false, where = 0, last = 0, time = 0, sign = '', job = 0, asked = false, shown = -1, sinceBeat = 9, force = 0, hand = { x: -999, y: -999, on: 0, to: 0, look: 0 };
@@ -272,7 +279,7 @@
     Promise.all([ready, fonts('Eid')]).then(build);
   }
   function flat(i) { // no WebGL: the same pictures, sewn once and left still
-    var D = Math.min(window.devicePixelRatio || 1, 2), c = cv.getContext('2d'); if (!c) return;
+    var D = G.sharp(), c = cv.getContext('2d'); if (!c) return;
     cv.width = L.w * D; cv.height = L.h * D; c.scale(D, D); c.fillStyle = SCENES[i].bg; c.fillRect(0, 0, L.w, L.h); c.drawImage(pics[i].under, 0, 0, L.w, L.h);
     pics[i].main.concat(pics[i].sun).forEach(function (s) { K.thread2d(c, s); });
   }
@@ -280,6 +287,7 @@
     requestAnimationFrame(step);
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (!inView || !L) return;
+    if (K.slow && year) { flatten(); return; }
     var r = run.getBoundingClientRect(), go = clamp(-r.top / Math.max(1, r.height - cv.clientHeight), 0, 1), calm = still(), n = SCENES.length - 1;
     var to = Math.min(n, Math.floor(go * (n + .55) + .45));
     // each step of the scroll sets off a whole change of picture, so it always lands on a finished one
@@ -315,7 +323,9 @@
   run.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); hand.x = e.clientX - r.left; hand.y = e.clientY - r.top; hand.to = 1; var b = photo.getBoundingClientRect(); photo.style.setProperty('--x', e.clientX - b.left + 'px'); photo.style.setProperty('--y', e.clientY - b.top + 'px'); });
   run.addEventListener('pointerleave', function () { hand.to = 0; });
   ['pointerup', 'pointercancel'].forEach(function (n) { run.addEventListener(n, function (e) { if (e.pointerType !== 'mouse') hand.to = 0; }); });
-  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); year = null; var c = cv.cloneNode(); cv.replaceWith(c); cv = c; L = null; build(); });
+  // no thread to be had: sew each picture once, on a fresh canvas
+  function flatten() { year = null; var c = cv.cloneNode(); c.style.visibility = ''; cv.replaceWith(c); cv = c; L = null; if (asked) build(); }
+  mend(cv, function () { return year; }, function () { L = null; }, function () { year = new Year(cv); if (asked) build(); }, flatten);
   near(run, function (v) { if (v) begin(); }, '150% 0px'); near(run, function (v) { inView = v; }, '10% 0px');
   requestAnimationFrame(step);
 
@@ -365,7 +375,7 @@
     var g = G.context(canvas, true), gl = g.gl, P = G.program(gl, VN, G.FS), va = null, b1, W, H, D, n = 0, tex = G.texture(gl), seenAt = -1, has = false;
     this.mouse = [-999, -999, 0];
     this.build = function (w, h, digits) {
-      W = w; H = h; D = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.round(w * D); canvas.height = Math.round(h * D);
+      W = w; H = h; D = G.sharp(); canvas.width = Math.round(w * D); canvas.height = Math.round(h * D);
       var u = clamp(w / 2300, .5, .85), r = K.rng(6), rows = [], pool = [], per = 10.6 * u, row = 3.9 * u, x, y, m, i;
       for (y = h * .14, m = 0; y < h + row; y += row, m++) for (x = -(m % 2) * per / 2; x < w + per; x += per) {
         if (r() < .55 * Math.exp(-Math.pow((x / w - .6) / .2, 2) - Math.pow((y / h - .6) / .28, 2))) pool.push(rows.length);
@@ -404,19 +414,32 @@
     return k.sew().main;
   }
 
-  var thread = null, nightIn = false, FW = 0, FH = 0, sewn = 0, bare = 0, glass = { x: -999, y: -999, on: 0, to: 0 }, seenNight = '', prev = 0, nightTime = 0, letters = false;
+  var thread = null, nightIn = false, FW = 0, FH = 0, sewn = 0, bare = 0, glass = { x: -999, y: -999, on: 0, to: 0 }, seenNight = '', prev = 0, nightTime = 0, letters = false, lost = false;
   try { thread = new Stage(film); } catch (e) { thread = null; }
-  function noThread() { thread = null; film.hidden = true; open.classList.remove('sewn'); dance.style.clipPath = ''; dance.style.opacity = ''; }
+  // without the thread: the number is sewn once, then gives way to the film
+  function noThread() {
+    thread = null; FW = 0; open.classList.remove('sewn'); open.classList.add('plain'); dance.style.clipPath = '';
+    var c = film.cloneNode(); c.style.visibility = ''; film.replaceWith(c); film = c;
+  }
+  function plain(act, w, h) {
+    if (w !== FW || Math.abs(h - FH) > 130) {
+      FW = w; FH = h; var D = G.sharp(), c = film.getContext('2d'); film.width = w * D; film.height = h * D; c.scale(D, D);
+      digits(w, h).forEach(function (s) { K.thread2d(c, s); });
+    }
+    film.style.opacity = act ? 0 : 1; dance.style.opacity = act ? 1 : 0;
+  }
   if (!thread) noThread(); else open.classList.add('sewn');
   function play() { if (nightIn && !still()) { var p = dance.play(); if (p) p.catch(function () {}); } else dance.pause(); }
   function nightStep(now) {
     requestAnimationFrame(nightStep);
     var dt = Math.min(.05, (now - prev) / 1000); prev = now;
-    if (!thread || !nightIn || !letters) return;
+    if (!nightIn || !letters || lost) return;
+    if (K.slow && thread) noThread();
     var w = film.clientWidth, h = film.clientHeight, vw = dance.videoWidth || 16, vh = dance.videoHeight || 9, calm = still();
     if (!w || !h) return;
-    if (w !== FW || Math.abs(h - FH) > 130) { FW = w; FH = h; thread.build(w, h, digits(w, h)); seenNight = ''; }
     var r = scroll.getBoundingClientRect(), go = clamp(-r.top / Math.max(1, r.height - h), 0, 1), act = go > .74 ? 2 : go > .26 || !count ? 1 : 0, a = Math.min(1, act), b = act > 1 ? 1 : 0;
+    if (!thread) { plain(act, w, h); return; }
+    if (w !== FW || Math.abs(h - FH) > 130) { FW = w; FH = h; thread.build(w, h, digits(w, h)); seenNight = ''; }
     if (calm) { sewn = a; bare = b; glass.on = 0; }
     else { // the dancer is only unpicked once she is whole, and sewn back before the number returns
       nightTime += dt; if (!b || sewn >= 1) bare = clamp(bare + (b ? 1 : -1) * dt / 1.5, 0, 1); if (a || bare <= 0) sewn = clamp(sewn + (a ? 1 : -1) * dt / 1.9, 0, 1);
@@ -433,7 +456,7 @@
   }
   open.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = film.getBoundingClientRect(); glass.x = e.clientX - r.left; glass.y = e.clientY - r.top; glass.to = 1; });
   open.addEventListener('pointerleave', function () { glass.to = 0; });
-  film.addEventListener('webglcontextlost', noThread);
+  mend(film, function () { return thread; }, function () { lost = true; }, function () { thread = new Stage(film); FW = 0; lost = false; }, function () { lost = false; noThread(); });
   near(scroll, function (v) { nightIn = v; if (v) { if (dance.preload === 'none') { dance.preload = 'auto'; dance.load(); } if (!letters) fonts(count ? count.join('') : 'a').then(function () { letters = true; }); } play(); }, '60% 0px');
   document.addEventListener('calmchange', play);
   requestAnimationFrame(nightStep);
