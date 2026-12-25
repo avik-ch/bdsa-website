@@ -216,10 +216,10 @@
     };
   }
 
-  function drawBoat(k, L) {
-    var x = L.boat[0], y = L.boat[1], s = L.S * (L.tall ? 1.02 : 1.12);
+  function drawBoat(k, L, flip) { // flip: the bow points right
+    var x = L.boat[0], y = L.boat[1], s = L.S * (L.tall ? 1.02 : 1.12), m = flip ? -1 : 1;
     var g = { group: 'boat', kind: K.boat };
-    function P(a) { return a.map(function (p) { return [x + p[0] * s, y + p[1] * s]; }); }
+    function P(a) { return a.map(function (p) { return [x + p[0] * s * m, y + p[1] * s]; }); }
     function sh(p, o) { o.group = 'boat'; o.kind = K.boat; o.len = o.len || 7; o.gap = 1.1; o.row = 2.75; o.width = 3.1; k.shape(P(p), o); }
     // mast and the patched sail
     sh(rect(-6, -232, 6, 236), { c: '#5b2a17', a: Math.PI / 2 });
@@ -227,12 +227,12 @@
     sh(sail, { c: ['#fff3d6', '#fff3d6', '#fff3d6', '#e8303f', '#e8303f', '#fff3d6', '#fff3d6', '#fff3d6', '#0c7a5b', '#0c7a5b'], a: -.06, edge: '#7a0019' });
     sh(rect(46, -152, 30, 28), { c: '#f7a51c', a: Math.PI / 2, edge: '#7a0019' });
     // hooped canopy
-    sh(ellipse(-92, -10, 62, 50, Math.PI, TAU), { c: ['#f7a51c', '#f7a51c', '#d9671b'], ring: [x - 92 * s, y - 10 * s, .8], edge: '#7a0019' });
+    sh(ellipse(-92, -10, 62, 50, Math.PI, TAU), { c: ['#f7a51c', '#f7a51c', '#d9671b'], ring: [x - 92 * s * m, y - 10 * s, .8], edge: '#7a0019' });
     sh(ellipse(-92, -8, 26, 28, Math.PI, TAU), { c: '#4a1420', a: Math.PI / 2 });
     // the boatman, standing at the stern with an oar
     sh(curve([[128, -14], [126, -46], [134, -70], [150, -70], [156, -46], [154, -14]]), { c: '#0f86bd', a: Math.PI / 2, edge: '#083f63' });
     sh(rect(127, -26, 28, 24), { c: ['#e8303f', '#fff3d6'], a: 0 });
-    sh(ellipse(143, -83, 10, 12), { c: '#6a3a22', ring: [x + 143 * s, y - 83 * s] });
+    sh(ellipse(143, -83, 10, 12), { c: '#6a3a22', ring: [x + 143 * s * m, y - 83 * s] });
     sh([[131, -88], [143, -100], [156, -88]], { c: '#fff3d6', a: 0 });
     k.line(P([[126, -62], [172, -34], [226, 52]]), { c: '#5b2a17', group: 'boat', kind: K.boat, width: 3.4 });
     // hull: long, low, with both ends lifted
@@ -298,7 +298,10 @@
     return curve(p).concat([[w * 1.05, bottom], [-w * .05, bottom]]);
   }
 
-  function morning(w, h, u) {
+  // the boat on its own cloth, so the world can slide past behind it
+  function afloat(w, h, u) { var k = new Cloth(w, h, { unit: u, seed: 17 }); drawBoat(k, layout(w, h), true); return k.sew(); }
+
+  function morning(w, h, u, boat) {
     var L = layout(w, h), k = new Cloth(w, h, { unit: u, seed: 11 }), S = L.S, hy = L.hy, i;
     // sky: tone on tone, so words can sit on it
     k.shape(rect(0, 0, w, h), { bare: 1, c: ['#ffbe42', '#ffbb3a', '#ffb834'], wave: [5, 260, .16], len: 12, gap: 9, row: 9, vary: .02, width: 2.2 });
@@ -330,7 +333,7 @@
     k.shape(rect(0, hy + 24 * S, w, h), { c: ['#0f86bd', '#1493c9', '#0f86bd', '#0b73a8', '#0f86bd', '#36a9d6', '#1493c9'], wave: [4, 150, .09], kind: K.water, len: 12, gap: 3.6, row: 4.5 });
     // sun's path on the water
     for (i = 0; i < 6; i++) k.shape(ellipse(L.sun[0] + ((i % 2) - .5) * 26 * S, hy + (44 + i * 21) * S, (100 - i * 12) * S, 5.5 * S), { c: ['#ff8a4a', '#ffc247'], a: 0, kind: K.water, len: 11 });
-    drawBoat(k, L);
+    if (boat) drawBoat(k, L, true);
     // foreground: water lilies and a hilsa
     var f = L.tall ? .8 : 1;
     lilyPad(k, w * .06, h - 40 * S, 96 * S, ['#2f9a4d', '#0c7a5b'], '#06382c');
@@ -352,7 +355,7 @@
 
   /* ---------- Picture 2: the same moment, evening on the Mississippi ---------- */
 
-  function evening(w, h, u) {
+  function evening(w, h, u, boat) {
     var L = layout(w, h), k = new Cloth(w, h, { unit: u, seed: 23 }), S = L.S, hy = L.hy, i, r = rng(3);
     k.shape(rect(0, 0, w, h), { bare: 1, c: ['#1b316d', '#1a2f69', '#1e3675'], wave: [5, 260, .16], len: 12, gap: 9, row: 9, vary: .03, width: 2.2 });
     drawSun(k, L, ['#fdf3d0', '#f7e6b0'], '#8ea6e0');
@@ -399,7 +402,7 @@
     for (i = 0; i < 9; i++) { var lx = cx + (-250 + i * 70) * S * q; for (var ly = 0; ly < 4 + (i * 7) % 4; ly++) k.line([[lx - (9 - ly) * S, hy + (42 + ly * 11) * S], [lx + (9 - ly) * S, hy + (42 + ly * 11) * S]], { c: ly % 2 ? '#ffc247' : '#ffd98a', width: 3, kind: K.water, len: 9 }); }
     // moonlight and city light on the water
     for (i = 0; i < 6; i++) k.shape(ellipse(L.sun[0] + ((i % 2) - .5) * 26 * S, hy + (62 + i * 20) * S, (100 - i * 12) * S, 5 * S), { c: ['#fdf3d0', '#a9bdf0'], a: 0, kind: K.water, len: 11 });
-    drawBoat(k, L);
+    if (boat) drawBoat(k, L, true);
     // near bank: snow and pines, ice where the lilies were
     k.shape(curve([[-60, h - 96 * S], [w * .1, h - 74 * S], [w * .22, h - 26 * S], [w * .3, h + 30]]).concat([[-60, h + 30]]), { c: ['#f3f7ff', '#dbe6fb', '#e9f0ff'], a: .16, edge: '#a9bdf0' });
     k.shape(curve([[w * .8, h + 30], [w * .87, h - 34 * S], [w * .95, h - 66 * S], [w * 1.05, h - 80 * S]]).concat([[w * 1.05, h + 30]]), { c: ['#f3f7ff', '#dbe6fb', '#e9f0ff'], a: -.16, edge: '#a9bdf0' });
@@ -495,7 +498,7 @@
   layout(location=1) in vec4 a0; layout(location=2) in vec4 c0;
   layout(location=3) in vec4 a1; layout(location=4) in vec4 c1;
   layout(location=5) in vec4 mv; // seed, order, width0, width1
-  uniform vec2 res; uniform float p, t, intro, alive, dpr; uniform vec3 mouse; uniform vec2 boat, clear; uniform vec3 bloom; uniform vec4 words; uniform float quiet;
+  uniform vec2 res; uniform float p, t, intro, alive, dpr; uniform vec3 mouse; uniform vec2 boat, clear; uniform vec3 bloom; uniform vec4 words; uniform float quiet, tilt, slide, hy; uniform vec3 seam;
   out vec2 v; out vec3 col; out float len; out float wid; out float lift; out float ang; out float glint;
   const float PI = 3.14159265;
   vec4 live(vec4 a, float kd, float seed, out float g) {
@@ -506,7 +509,7 @@
       a.x += sin(o.y*.06 + t*.5)*5.; a.y += sin(f)*2.6; a.z += cos(f)*.09;
       g = pow(max(0., sin(o.x*.017 - t*.9 + o.y*.09 + seed*1.2)), 14.)*.45;
     } else if (k == 2.) {
-      float r = sin(t*.8)*.018; vec2 d = a.xy - boat;
+      float r = sin(t*.8)*.018 + tilt; vec2 d = a.xy - boat;
       a.xy = boat + mat2(cos(r), sin(r), -sin(r), cos(r))*d + vec2(sin(t*.31)*7., sin(t*1.05)*4.);
       a.z += r;
     } else if (k == 3.) {
@@ -521,6 +524,13 @@
       g = sin(t*(1.2 + seed*2.) + seed*30.)*.22;
     }
     return a;
+  }
+  // where the two countries meet, it is dusk
+  vec3 dusk(vec3 c, vec2 x) {
+    float d = (x.x - seam.x)/seam.y, k = exp(-d*d*1.2)*seam.z, up = clamp(x.y/hy, 0., 1.);
+    vec3 warm = mix(vec3(.93, .36, .33), vec3(1., .56, .28), up), cool = mix(vec3(.30, .16, .44), vec3(.62, .23, .46), up);
+    vec3 s = mix(warm, cool, smoothstep(-.9, .9, d));
+    return mix(c, x.y > hy ? s*.62 : s, k);
   }
   void main() {
     float g0, g1, seed = mv.x;
@@ -540,6 +550,7 @@
     ang = A.z + da*e + hop*(seed - .5)*5.;
     len = mix(A.w, B.w, e); wid = mix(mv.z, mv.w, e);
     col = mix(c0.rgb, c1.rgb, smoothstep(.3, .7, e)); glint = mix(g0, g1, e);
+    pos.x += slide; if (seam.z > 0. && floor(c0.w + .1) != 2.) col = mix(col, dusk(col, pos)*1.06, .9);
     // sewing-in at first load
     float si = clamp((intro*1.5 - mv.y*.5 - seed*.05)*3., 0., 1.); si = si*si*(3. - 2.*si);
     if (floor(c0.w + .1) == 4. && A.y < clear.y && A.x < clear.x) len *= e;
@@ -591,10 +602,17 @@
   layout(location=0) in vec2 q; out vec2 u; void main() { u = q*.5 + .5; u.y = 1. - u.y; gl_Position = vec4(q, 0., 1.); }`;
   var BF = `#version 300 es
   precision highp float;
-  in vec2 u; out vec4 o; uniform vec2 res; uniform float intro; uniform vec3 g0, g1, bloom; uniform float p; uniform vec2 light; uniform sampler2D u0, u1;
+  in vec2 u; out vec4 o; uniform vec2 res; uniform float intro; uniform vec3 g0, g1, bloom; uniform float p; uniform vec2 light; uniform sampler2D u0, u1; uniform float slide, off, hy; uniform vec3 seam;
   float h(vec2 p) { p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
   float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
   float puck(vec2 x) { return n(x*vec2(.022, .055)) + .5*n(x*vec2(.05, .11)); }
+  // where the two countries meet, it is dusk
+  vec3 dusk(vec3 c, vec2 x) {
+    float d = (x.x - seam.x)/seam.y, k = exp(-d*d*1.2)*seam.z, up = clamp(x.y/hy, 0., 1.);
+    vec3 warm = mix(vec3(.93, .36, .33), vec3(1., .56, .28), up), cool = mix(vec3(.30, .16, .44), vec3(.62, .23, .46), up);
+    vec3 s = mix(warm, cool, smoothstep(-.9, .9, d));
+    return mix(c, x.y > hy ? s*.62 : s, k);
+  }
   void main() {
     vec2 x = u*res;
     float od = bloom.z > .5 ? min(1., length(x - bloom.xy)/length(res)*1.25) : u.x*.62 + .1;
@@ -602,6 +620,10 @@
     float m = smoothstep(.12, .5, lp);
     vec4 A = texture(u0, u), B = texture(u1, u);
     vec3 c = mix(mix(g0, A.rgb, A.a*(1. - (bloom.z > .5 ? smoothstep(.02, .3, p) : smoothstep(0., .3, lp)))), mix(g1, B.rgb, B.a*smoothstep(.55, 1., lp)), m);
+    if (off > 0.) { // the river slides away to the left and the lake comes in from the right
+      vec2 b = vec2(u.x + slide, u.y); bool lake = b.x >= 1.; if (lake) b.x -= 1.;
+      vec4 T = lake ? texture(u1, b) : texture(u0, b); c = dusk(mix(lake ? g1 : g0, T.rgb, T.a), x); x.x += (slide - 1.)*res.x;
+    }
     if (intro < 1.) c = mix(g0, c, smoothstep(u.x*.6, u.x*.6 + .4, intro));
     // the quilted pucker of layered cotton
     float a = puck(x), dx = puck(x + vec2(2., 0.)) - a, dy = puck(x + vec2(0., 2.)) - a;
@@ -628,7 +650,7 @@
 
   var GROUND = ['#ffb52e', '#182b63', '#7a0019'].map(hex);
 
-  // Line up three pictures so that stitch i exists in each of them.
+  // Line up the lake and the lotus so that stitch i exists in both.
   function pair(pics, w, u) {
     var r = rng(99), n = pics.length;
     pics.forEach(function (p) {
@@ -638,10 +660,10 @@
     });
     ['sun', 'boat'].forEach(function (g) {
       var need = pics[0][g].length;
-      if (pics[2][g].length < need) {
-        var m = pics[2].main, step = m.length / need, take = [], keep = [], next = 0;
+      if (pics[1][g].length < need) {
+        var m = pics[1].main, step = m.length / need, take = [], keep = [], next = 0;
         m.forEach(function (s, i) { if (i >= next && take.length < need) { take.push(s); next += step; } else keep.push(s); });
-        pics[2][g] = take; pics[2].main = keep;
+        pics[1][g] = take; pics[1].main = keep;
       }
     });
     var total = Math.max.apply(0, pics.map(function (p) { return p.main.length; }));
@@ -659,11 +681,12 @@
           var spare = i > 0 && Math.floor((i - 1) * L.length / g[1]) === idx; // doubled-up stitch: keep it hidden
           data[k].set([s[0], s[1], s[2], spare ? 0 : s[3], s[4], s[5], s[6], s[7]], at * 8);
           wid[k][at] = s[8];
-          ord[k][at] = k === 1 ? Math.min(1, Math.hypot(pics[2].hub[0] - (s2 = target(2, g[0], i, g[1]))[0], pics[2].hub[1] - s2[1]) / Math.hypot(w, pics[2].hub[2]) * 1.25 + seed[at] * .1) : g[0] === 'main' ? Math.min(1, s[0] / w * .8 + .1 + seed[at] * .12) : .5 + seed[at] * .1;
+s2 = target(1, g[0], i, g[1]);
+          ord[k][at] = Math.min(1, Math.hypot(pics[1].hub[0] - s2[0], pics[1].hub[1] - s2[1]) / Math.hypot(w, pics[1].hub[2]) * 1.25 + seed[at] * .1);
         }
       }
     });
-    return { n: N, data: data, ord: ord, seed: seed, wid: wid };
+    return { n: N, boat: N - groups[2][1], data: data, ord: ord, seed: seed, wid: wid };
   }
 
   function unit(w, h) { return Math.max(.8, Math.min(1.7, Math.sqrt(w * h / 1250000))); }
@@ -679,7 +702,12 @@
     var P = program(gl, VS, FS), Q = program(gl, BV, BF);
     var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    var tex = [], bufs = [], mvs = [], vaos = [], N = 0, self = this, W = 0, H = 0, D = 1, L, hub = [0, 0, 0];
+    var F = program(gl, `#version 300 es
+  layout(location=0) in vec2 q; uniform vec2 res, boat, size, drift; uniform float turn; out vec2 u;
+  void main() { vec2 d = q*size, p = boat + d; u = p/res; float c = cos(turn), s = sin(turn); p = boat + mat2(c, s, -s, c)*d + drift; gl_Position = vec4(p.x/res.x*2. - 1., 1. - p.y/res.y*2., 0., 1.); }`,
+      `#version 300 es
+  precision highp float; in vec2 u; uniform sampler2D u0; uniform float a; out vec4 o; void main() { o = texture(u0, u)*a; }`);
+    var tex = [], bufs = [], vaos = [], seen = 0, N = 0, M = 0, B0 = 0, self = this, W = 0, H = 0, D = 1, L, hub = [0, 0, 0];
     var bgv = gl.createVertexArray(); gl.bindVertexArray(bgv);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.mouse = [-999, -999, 0]; this.light = [.5, -.8];
@@ -687,54 +715,72 @@
     this.build = function (w, h) {
       W = w; H = h; L = layout(w, h);
       self.sharpen();
-      var u = unit(w, h), pics = [morning(w, h, u), evening(w, h, u), gathering(w, h, u)], set;
+      var u = unit(w, h), pics = [morning(w, h, u), evening(w, h, u), gathering(w, h, u)], boat = afloat(w, h, u), set, r = rng(5);
       tex.forEach(function (t) { gl.deleteTexture(t); });
-      tex = pics.map(function (p) {
+      tex = pics.concat([boat]).map(function (p, i) {
         var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 3);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.under);
         [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
         p.under.width = p.under.height = 0; return t;
       });
-      hub = pics[2].hub; set = pair(pics, w, u);
-      bufs.concat(mvs).forEach(function (b) { gl.deleteBuffer(b); }); vaos.forEach(function (v) { gl.deleteVertexArray(v); });
-      N = self.count = set.n;
-      bufs = set.data.map(function (d) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; });
-      mvs = []; vaos = [];
-      for (var k = 0; k < 2; k++) {
-        var m = new Float32Array(N * 4);
-        for (var i = 0; i < N; i++) m.set([set.seed[i], set.ord[k][i], set.wid[k][i], set.wid[k + 1][i]], i * 4);
-        var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, m, gl.STATIC_DRAW); mvs.push(b);
-        var va = gl.createVertexArray(); gl.bindVertexArray(va); vaos.push(va);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      pics[1].boat = boat.boat; hub = pics[2].hub; set = pair([pics[1], pics[2]], w, u);
+      bufs.forEach(function (b) { gl.deleteBuffer(b); }); vaos.forEach(function (v) { gl.deleteVertexArray(v); });
+      N = self.count = set.n; B0 = set.boat;
+      var river = pics[0].main.concat(pics[0].sun); M = river.length;
+      var rd = new Float32Array(M * 8), rm = new Float32Array(M * 4), m = new Float32Array(N * 4);
+      river.forEach(function (s, i) { var q = r(); rd.set(s.slice(0, 8), i * 8); rm.set([q, Math.min(1, s[0] / w * .8 + .1 + q * .12), s[8], s[8]], i * 4); });
+      for (var i = 0; i < N; i++) m.set([set.seed[i], set.ord[0][i], set.wid[0][i], set.wid[1][i]], i * 4);
+      bufs = [set.data[0], set.data[1], m, rd, rm].map(function (d) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; });
+      // the river, the lake (turning into the lotus), and the boat, which is the tail of the same list
+      vaos = [[3, 3, 4, 0], [0, 1, 2, 0], [0, 1, 2, B0]].map(function (v) {
+        var va = gl.createVertexArray(), at = v[3]; gl.bindVertexArray(va);
         gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-        [[1, bufs[k], 0, 32], [2, bufs[k], 16, 32], [3, bufs[k + 1], 0, 32], [4, bufs[k + 1], 16, 32], [5, b, 0, 16]].forEach(function (a) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, a[1]); gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], 4, gl.FLOAT, false, a[3], a[2]); gl.vertexAttribDivisor(a[0], 1);
+        [[1, v[0], 0, 32], [2, v[0], 16, 32], [3, v[1], 0, 32], [4, v[1], 16, 32], [5, v[2], 0, 16]].forEach(function (a) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufs[a[1]]); gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], 4, gl.FLOAT, false, a[3], a[2] + at * a[3]); gl.vertexAttribDivisor(a[0], 1);
         });
-      }
+        return va;
+      });
     };
     this.sharpen = function () { D = sharp(); canvas.width = Math.round(W * D); canvas.height = Math.round(H * D); };
-    // where: 0 = river morning, 1 = Minneapolis evening, 2 = lotus
+    // where: 0 = river morning, 1 = Minnesota night, 2 = lotus.
+    // 0 to 1: the boat holds still and the world slides past it. 1 to 2: the thread lets go and is sewn again.
     this.draw = function (where, time, intro) {
-      var seg = where >= 1 ? 1 : 0, p = Math.min(1, where - seg);
+      var seg = where >= 1 ? 1 : 0, p = Math.min(1, where - seg), pan = seg ? 1 : pass(p), dim = Math.min(1, pan * 25, (1 - pan) * 25), tilt = seg ? 0 : Math.sin(Math.PI * pan) * .035;
       gl.viewport(0, 0, canvas.width, canvas.height);
+      function common(U) { gl.uniform2f(U.res, W, H); gl.uniform2f(U.light, self.light[0], self.light[1]); gl.uniform1f(U.intro, intro); gl.uniform1f(U.hy, L.hy + 24 * L.S); gl.uniform3f(U.seam, (1 - pan) * W, Math.max(150, W * .24), seg ? 0 : dim); }
       gl.disable(gl.BLEND);
-      gl.useProgram(Q); gl.bindVertexArray(bgv);
-      gl.uniform2f(Q.u.res, W, H); gl.uniform1f(Q.u.p, p); gl.uniform2f(Q.u.light, self.light[0], self.light[1]);
-      gl.uniform1f(Q.u.intro, intro); gl.uniform3f(Q.u.bloom, hub[0], hub[1], seg); gl.uniform1i(Q.u.u0, 0); gl.uniform1i(Q.u.u1, 1);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[seg]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[seg + 1]); gl.activeTexture(gl.TEXTURE0);
+      gl.useProgram(Q); gl.bindVertexArray(bgv); common(Q.u);
+      gl.uniform1f(Q.u.p, seg ? p : 0); gl.uniform1f(Q.u.slide, pan); gl.uniform1f(Q.u.off, seg ? 0 : 1);
+      gl.uniform3f(Q.u.bloom, hub[0], hub[1], seg); gl.uniform1i(Q.u.u0, 0); gl.uniform1i(Q.u.u1, 1);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[seg + 1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[seg]);
       gl.uniform3fv(Q.u.g0, GROUND[seg]); gl.uniform3fv(Q.u.g1, GROUND[seg + 1]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(P); gl.bindVertexArray(vaos[seg]);
-      gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.p, p); gl.uniform1f(P.u.t, time); gl.uniform1f(P.u.intro, intro); gl.uniform1f(P.u.dpr, D);
-      gl.uniform3f(P.u.mouse, self.mouse[0], self.mouse[1], self.mouse[2]); gl.uniform2f(P.u.light, self.light[0], self.light[1]);
+      gl.useProgram(P); common(P.u);
+      gl.uniform1f(P.u.p, seg ? p : 0); gl.uniform1f(P.u.t, time); gl.uniform1f(P.u.dpr, D); gl.uniform1f(P.u.tilt, tilt);
+      gl.uniform3f(P.u.mouse, self.mouse[0], self.mouse[1], self.mouse[2]);
       gl.uniform2f(P.u.boat, L.boat[0], L.boat[1]); gl.uniform3f(P.u.bloom, hub[0], hub[1], seg);
       var late = seg === 1 && p > .4; // where the words are: top left, then beside the lotus
-      gl.uniform1f(P.u.quiet, self.quiet || 0); if (late) gl.uniform4f(P.u.words, 0, L.tall ? H * .52 : H * .2, L.tall ? W : W * .46, L.tall ? H : H * .82); else gl.uniform4f(P.u.words, 0, 0, L.tall ? W : W * .62, H * (L.tall ? .36 : .42));
+      gl.uniform1f(P.u.quiet, seg ? self.quiet || 0 : 0); if (late) gl.uniform4f(P.u.words, 0, L.tall ? H * .52 : H * .2, L.tall ? W : W * .46, L.tall ? H : H * .82); else gl.uniform4f(P.u.words, 0, 0, L.tall ? W : W * .62, H * (L.tall ? .36 : .42));
       gl.uniform2f(P.u.clear, L.tall ? W + 60 : W * .62, H * .37);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+      function sew(v, n, slide) { gl.uniform1f(P.u.slide, slide); gl.bindVertexArray(vaos[v]); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
+      if (pan < 1) sew(0, M, -pan * W);
+      if (pan > 0) sew(1, B0, (1 - pan) * W);
+      // the boat's own cloth, then its stitches
+      var solid = Math.max(0, 1 - p * seg / .25) * Math.max(0, Math.min(1, intro * 3 - 1.6));
+      if (solid > 0) {
+        gl.useProgram(F); gl.bindVertexArray(bgv); gl.bindTexture(gl.TEXTURE_2D, tex[3]); gl.uniform1i(F.u.u0, 0); gl.uniform1f(F.u.a, solid);
+        gl.uniform2f(F.u.res, W, H); gl.uniform2f(F.u.boat, L.boat[0], L.boat[1]); gl.uniform2f(F.u.size, 320 * L.S, 300 * L.S);
+        gl.uniform1f(F.u.turn, Math.sin(time * .8) * .018 + tilt); gl.uniform2f(F.u.drift, Math.sin(time * .31) * 7, Math.sin(time * 1.05) * 4);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.useProgram(P);
+      }
+      sew(2, N - B0, 0);
     };
   }
+  // how far the world has slid when the scroll is p of the way
+  function pass(p) { return p * p * (3 - 2 * p); }
 
 
   /* ---------- Two cities under one sky each (the clock) ---------- */
@@ -1002,10 +1048,10 @@
     var D = Math.min(window.devicePixelRatio || 1, 2), c = canvas.getContext('2d');
     canvas.width = w * D; canvas.height = h * D; c.scale(D, D);
     c.fillStyle = ['#ffb52e', '#182b63', '#7a0019'][which]; c.fillRect(0, 0, w, h);
-    var pic = [morning, evening, gathering][which](w, h, unit(w, h));
+    var pic = [morning, evening, gathering][which](w, h, unit(w, h), true);
     c.drawImage(pic.under, 0, 0, w, h);
     pic.main.concat(pic.sun, pic.boat).forEach(function (s) { thread2d(c, s); });
   }
 
-  window.Kantha = { ease: ease, gl: { sharp: sharp, program: program, context: context, texture: texture, FS: FS, BV: BV, BF: BF }, Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
+  window.Kantha = { ease: ease, pass: pass, gl: { sharp: sharp, program: program, context: context, texture: texture, FS: FS, BV: BV, BF: BF }, Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
 })();

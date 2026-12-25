@@ -29,11 +29,13 @@
     return 1 + clamp((p - .60) / .28, 0, 1);
   }
   function showVerses(w) {
-    [clamp(2.6 - w * 6.5, 0, 1), clamp((w < 1 ? 3.2 : 2.6) - Math.abs(w - 1) * 6.5, 0, 1), clamp(2.7 - (2 - w) * 6.5, 0, 1)].forEach(function (o, i) {
+    var pan = w < 1 ? window.Kantha.pass(w) : 1, slide = stage && !paused; // the first two are sewn to the sky, so they travel with it
+    [slide ? clamp((.62 - pan) * 4, 0, 1) : clamp(2.6 - w * 6.5, 0, 1), slide && w < 1 ? clamp((pan - .4) * 4, 0, 1) : clamp((w < 1 ? 3.2 : 2.6) - Math.abs(w - 1) * 6.5, 0, 1), clamp(2.7 - (2 - w) * 6.5, 0, 1)].forEach(function (o, i) {
       if (stage) stage.quiet = i ? Math.max(stage.quiet, o) : o;
       var v = verses[i]; o = ease(o);
       v.style.opacity = o; if ((o > .5) !== v._on) { v._on = o > .5; v.style.pointerEvents = v._on ? 'auto' : 'none'; $$('a', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
-      var y = (i - w) * 60 * (1 - o); v.style.translate = '0 ' + y.toFixed(1) + 'px';
+      if (slide && i < 2 && w < 1) v.style.translate = ((i - pan) * W).toFixed(1) + 'px 0';
+      else v.style.translate = '0 ' + ((i - w) * 60 * (1 - o)).toFixed(1) + 'px';
     });
   }
   function frame(now) {
