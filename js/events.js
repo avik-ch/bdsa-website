@@ -45,11 +45,6 @@
   // a photo from the event: a mouse only has to point (in the CSS); a tap, Enter or Space turns it on and off
   var finger = false; row.addEventListener('pointerdown', function (e) { finger = e.pointerType !== 'mouse'; });
   [].forEach.call(document.querySelectorAll('.peek'), function (b) { b.addEventListener('click', function (e) { if (finger || !e.detail) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }); });
-  // what an event's name means: a mouse points and the keyboard tabs to it (in the CSS); a tap shows it, and a tap anywhere puts it away
-  var means = [].slice.call(document.querySelectorAll('.means button'));
-  function tell(b) { means.forEach(function (m) { m.setAttribute('aria-expanded', m === b); }); }
-  means.forEach(function (b) { b.addEventListener('click', function () { if (finger) tell(b.getAttribute('aria-expanded') === 'true' ? null : b); }); });
-  document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.means button')) tell(null); });
   row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
 
   /* ---------- days until Bangladesh Night ---------- */

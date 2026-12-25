@@ -24,7 +24,7 @@ The original photos and videos live in `pictures_and_videos/`, which git ignores
 - **Event photos.** An event card can show a photo on hover or tap. Copy the `peek` button and the `look` block from the Durga Puja card in `index.html`. Eid and Pohela Boishakh have none yet.
 - **The board.** Names, roles and photos are in the list inside `new-here`. Photos are 640 by 800 `.webp` files in `assets/images/`. Md Syfullah Fahim has an embroidered initial instead of a photo for now: replace the `<canvas>` with an `<img>` like the others.
 - **Questions for new students.** Three questions and short answers, in the section with the id `new-here`.
-- **Who is welcome.** The line "You don't need to be from Bangladesh, or speak Bangla" is in the third verse of `journey`.
+- **Club introduction.** The “Meet BDSA” copy is in the third verse of `journey`.
 
 To look at it on your own computer, run `python3 -m http.server 5488` in this folder and open http://localhost:5488. Opening the file directly works too, but the browser then shows the dance as plain video instead of thread.
 
