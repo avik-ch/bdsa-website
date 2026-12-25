@@ -1002,5 +1002,5 @@
     pic.main.concat(pic.sun, pic.boat).forEach(function (s) { thread2d(c, s); });
   }
 
-  window.Kantha = { Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
+  window.Kantha = { gl: { program: program, context: context, texture: texture, FS: FS, BV: BV, BF: BF }, Stage: Stage, Cities: Cities, Film: Film, cities: cities, Cloth: Cloth, flat: flat, thread2d: thread2d, rng: rng, hex: hex, leaf: leaf, ellipse: ellipse, curve: curve, rect: rect, lotus: lotus, palm: palm, hut: hut, hills: hills, boat: drawBoat };
 })();
