@@ -39,13 +39,13 @@
       <canvas id="cloth" role="img" aria-label="An embroidered picture. A painted wooden boat on a river in Bangladesh at sunrise. As you scroll, the same stitches rearrange into a Minnesota lake on a snowy night, with pines and the Minneapolis skyline on the far shore, and then into a lotus."></canvas>
 
       <div class="verse verse-1" data-verse="0">
-        <h1>Far from Bangladesh, <span>not far from family.</span></h1>
+        <h1>Far from Bangladesh, <span>not far from <bn-w bn="পরিবার">family.</bn-w></span></h1>
         <p>Bangladeshi Student Association, University of Minnesota.</p>
         <p class="actions"><a class="btn" href="#join">Join BDSA</a><a class="btn btn-plain" href="#events">See our events</a></p>
       </div>
 
       <div class="verse verse-2" data-verse="1">
-        <h2>From the land of rivers <span>to the land of lakes.</span></h2>
+        <h2>From the land of <bn-w bn="নদী">rivers</bn-w> <span>to the land of <bn-w bn="হ্রদ">lakes.</bn-w></span></h2>
       </div>
 
       <div class="verse verse-3" data-verse="2">
@@ -63,7 +63,7 @@
       <p class="tag tag-dac"><span>Dhaka</span><time id="t-dac">8:00 AM</time></p>
     </div>
     <div class="clock-bar">
-      <h2 id="clock-h">Is it too late to call home?</h2>
+      <h2 id="clock-h">Is it too late to call <bn-w bn="বাড়ি">home?</bn-w></h2>
       <div>
         <p id="clock-say">Drag the button to line up the two cities.</p>
         <label class="thread"><span class="vh">Time in Minneapolis</span><input type="range" id="clock-range" min="0" max="1439" step="1" value="1200"></label>
@@ -88,11 +88,11 @@
 
   <section class="ask" id="new-here" aria-labelledby="ask-h">
     <div class="ask-text">
-      <h2 id="ask-h">New to Minnesota?</h2>
+      <h2 id="ask-h"><bn-w bn="নতুন">New</bn-w> to Minnesota?</h2>
       <dl class="qs">
         <div><dt>I land next month. Who can I talk to?</dt><dd>Us. We can pick you up from the airport, too.</dd></div>
         <div><dt>Which coat do I actually need?</dt><dd>A long, hooded parka. Buy it here.</dd></div>
-        <div><dt>Where do you buy ilish and mustard oil?</dt><dd>South Asian grocery stores. Ask us which one.</dd></div>
+        <div><dt>Where do you buy <bn-w bn="ইলিশ">ilish</bn-w> and mustard oil?</dt><dd>South Asian grocery stores. Ask us which one.</dd></div>
         <div><dt>Can someone in my field look at my CV?</dt><dd>Ask us. We’ll look for someone.</dd></div>
       </dl>
       <p class="actions"><a class="btn btn-plain" href="mailto:bdsa@umn.edu">Email us</a></p>
@@ -154,7 +154,7 @@
   </section>
 
   <section class="name" id="your-name" aria-labelledby="name-h">
-    <h2 id="name-h">Your name, stitched in Bangla</h2>
+    <h2 id="name-h">Your <bn-w bn="নাম">name,</bn-w> stitched in Bangla</h2>
     <div class="field"><label for="name-en">Your name</label>
       <input id="name-en" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="Goldy"></div>
     <div class="hoop"><canvas id="name-cloth" width="1200" height="900" role="img" aria-label="Your name embroidered in Bangla"></canvas><i class="needle" id="needle" aria-hidden="true"></i></div>
@@ -175,7 +175,7 @@
   <section class="join" id="join" aria-labelledby="join-h">
     <div class="join-photo"><img src="assets/img/everyone-2200.webp" srcset="assets/img/everyone-1000.webp 1000w, assets/img/everyone-2200.webp 2200w" sizes="100vw" width="2200" height="1467" alt="Around fifty people gathered on the stage at the end of Bangladesh Night 2026" loading="lazy"><canvas id="join-film" aria-hidden="true"></canvas></div>
     <div class="join-card">
-      <h2 id="join-h">There’s room in the next photo.</h2>
+      <h2 id="join-h">There’s room in the next <bn-w bn="ছবি">photo.</bn-w></h2>
       <p class="actions"><a class="btn" href="https://gopherlink.umn.edu/3650/club_signup" target="_blank" rel="noopener">Join on GopherLink</a></p>
       <ul role="list">
         <li><a href="https://www.instagram.com/umn.bdsa/" target="_blank" rel="noopener">Instagram</a></li>
@@ -200,6 +200,7 @@
 <script src="js/stitch.js"></script>
 <script src="js/patches.js"></script>
 <script src="js/names.js"></script>
+<script src="js/bangla.js"></script>
 <script src="js/site.js"></script>
 <script src="js/events.js"></script>
 </body>

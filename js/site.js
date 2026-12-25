@@ -33,7 +33,7 @@
     [slide ? clamp((.62 - pan) * 4, 0, 1) : clamp(2.6 - w * 6.5, 0, 1), slide && w < 1 ? clamp((pan - .4) * 4, 0, 1) : clamp((w < 1 ? 3.2 : 2.6) - Math.abs(w - 1) * 6.5, 0, 1), clamp(2.7 - (2 - w) * 6.5, 0, 1)].forEach(function (o, i) {
       if (stage) stage.quiet = i ? Math.max(stage.quiet, o) : o;
       var v = verses[i]; o = ease(o);
-      v.style.opacity = o; if ((o > .5) !== v._on) { v._on = o > .5; v.style.pointerEvents = v._on ? 'auto' : 'none'; $$('a', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
+      v.style.opacity = o; if ((o > .5) !== v._on) { v._on = o > .5; v.style.pointerEvents = v._on ? 'auto' : 'none'; $$('a, bn-w', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
       if (slide && i < 2 && w < 1) v.style.translate = ((i - pan) * W).toFixed(1) + 'px 0';
       else v.style.translate = '0 ' + ((i - w) * 60 * (1 - o)).toFixed(1) + 'px';
     });
@@ -185,16 +185,17 @@
     el.style.setProperty('--orb', day ? '#e8303f' : '#fdf3d0');
     el.classList.toggle('day', m >= 390 && m < 1085);
   }
+  var said = '';
   function setClock() {
     var m = +range.value, d = (m + gap) % 1440, a = m >= 360 && m < 1380, b = d >= 390 && d < 1410, s = skyAt(m), t = skyAt(d);
     $('#t-msp').textContent = clockText(m); $('#t-dac').textContent = clockText(d);
     want = { sky: [s.sky, t.sky], night: [s.night, t.night], at: [s.at, t.at], day: [s.day, t.day] };
     var say = a && b ? 'Good time to call. Both cities are awake.'
-      : a && d >= 300 && d < 390 ? 'It’s early in Dhaka, but somebody is probably making tea.'
-      : a ? 'Dhaka is asleep. Your mother would still pick up.'
+      : a && d >= 300 && d < 390 ? 'It’s early in Dhaka, but somebody is probably making {tea.|চা}'
+      : a ? 'Dhaka is asleep. Your {mother|মা} would still pick up.'
       : b ? 'It’s fine over there. You’re the one who should be asleep.' : 'Everyone should be asleep.';
-    $('#clock-say').textContent = say;
-    range.setAttribute('aria-valuetext', clockText(m) + ' in Minneapolis, ' + clockText(d) + ' in Dhaka. ' + say);
+    if (say !== said) { said = say; $('#clock-say').innerHTML = say.replace(/\{(.+?)\|(.+?)\}/, '<bn-w bn="$2">$1</bn-w>'); }
+    range.setAttribute('aria-valuetext', clockText(m) + ' in Minneapolis, ' + clockText(d) + ' in Dhaka. ' + say.replace(/\{(.+?)\|.+?\}/, '$1'));
   }
   range.value = here;
   range.addEventListener('input', setClock);

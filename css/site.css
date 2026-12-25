@@ -30,6 +30,8 @@ button { cursor: pointer; }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus, #101b45); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; border-radius: 6px; } .btn:focus-visible, .motion:focus-visible { box-shadow: 0 0 0 3px #fff; }
 [lang=bn] { letter-spacing: 0; }
+/* a word that turns into Bangla: js/bangla.js */
+bn-w { --bn-ink: #c41f33; } :is(.verse-2, .verse-3, .year, .events, .night, .ask, .join > :not(.join-card), .foot) bn-w { --bn-ink: #ffcc33; } .calm bn-w { --bn-t: 0s; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: fixed; left: 1rem; top: -5rem; z-index: 60; background: #fff; padding: .7rem 1.2rem; border-radius: 8px; }
 .skip:focus { top: 1rem; }
