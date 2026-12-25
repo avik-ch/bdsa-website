@@ -11,7 +11,7 @@
   }
 
   /* ---------- the journey ---------- */
-  var journey = $('#journey'), cloth = $('#cloth'), verses = $$('.verse'), motion = $$('.motion');
+  var journey = $('#journey'), cloth = $('#cloth'), verses = ['.verse-1', '.verse-2', '.verse-3'].map(function (s) { return $(s); }), motion = $$('.motion');
   var stage = null, W = 0, H = 0, onscreen = true, t0 = performance.now(), last = t0, time = 0, where = 0, hand = { x: -999, y: -999, on: 0, to: 0 }, flatNow = -1, still = '';
 
   try { stage = new window.Kantha.Stage(cloth); } catch (e) { stage = null; }
@@ -28,11 +28,19 @@
     if (p < .5) return clamp((p - .06) / .28, 0, 1);
     return 1 + clamp((p - .60) / .28, 0, 1);
   }
-  // The first line of slide two waits on slide one, at the right. It rides the scenery to the left edge, stops, and the rest of the sentence joins it.
+  // One sentence across two slides. The first half stays with the boat; the second half comes in from the right with the lake.
+  // On wide screens the first half rests just above the buttons and rises one line to make room.
   var from = $('.verse-2 .from'), lake = $$('.verse-2 .to'), ride = null;
+  (function split(el) { // each word turns white as the night reaches it
+    Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+      if (n.nodeType !== 3) { if (n.localName !== 'bn-w') split(n); return; }
+      n.replaceWith.apply(n, n.data.split(/(\s+)/).map(function (t) { if (!t.trim()) return t; var w = document.createElement('span'); w.className = 'word'; w.textContent = t; return w; }));
+    });
+  })(from);
+  var words = $$('.word, bn-w', from);
   function measure() {
-    var a = verses[0], b = verses[1], tall = W < H * .85, k = tall ? .72 : .5, short = H < 520 && !tall;
-    ride = { k: k, x: W - 2 * b.offsetLeft - from.offsetWidth * k, y: tall ? a.offsetTop + a.offsetHeight + 26 - b.offsetTop : 0, mid: b.offsetLeft + from.offsetWidth / 2, short: short };
+    var a = verses[0], b = verses[1], upright = getComputedStyle(from.lastElementChild).display === 'block';
+    ride = { drop: upright ? 0 : Math.max(0, a.offsetTop - b.offsetTop - from.offsetTop - from.offsetHeight - Math.min(26, H * .035)), mids: words.map(function (w) { var r = w.getBoundingClientRect(); return r.left + r.width / 2; }) };
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ride = null; });
   function reach(el, yes) { if (el._on !== yes) { el._on = yes; $$('bn-w', el).forEach(function (b) { b.tabIndex = yes ? 0 : -1; }); } } // tab only to words on screen
@@ -45,18 +53,17 @@
       v.style.opacity = o; v.style.visibility = o ? '' : 'hidden';
       if ((o > .5) !== v._on) { v._on = o > .5; if (i !== 1) v.style.pointerEvents = v._on ? 'auto' : 'none'; if (i !== 1) $$('a, bn-w', v).forEach(function (a) { a.tabIndex = v._on ? 0 : -1; }); } // no tabbing to a link nobody can see
       if (!i) v.style.translate = (-pan * W).toFixed(1) + 'px 0';
-      else if (i === 1 && w < 1) v.style.translate = '0 ' + (ride.y * (1 - ease(clamp((pan - .55) / .45, 0, 1)))).toFixed(1) + 'px';
-      else v.style.translate = '0 ' + ((i - w) * 60 * (1 - o)).toFixed(1) + 'px';
+      else v.style.translate = '0 ' + ((i === 1 && w < 1 ? 0 : i - w) * 60 * (1 - o)).toFixed(1) + 'px';
     });
     if (w > 1.5) { [from].concat(lake).forEach(function (e) { reach(e, false); }); return; }
-    var d = ride.x - pan * W, x = pan === 1 ? 0 : (d + Math.sqrt(d * d + 900 * pan)) / 2, k = ride.k + (1 - ride.k) * ease(clamp(pan / .75, 0, 1));
-    var night = clamp((x + ride.mid * k - (1 - pan) * W) / (W * .14) + .5, 0, 1);
-    from.style.transform = 'translate(' + x.toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
-    from.style.color = 'rgb(' + [74, 6, 20].map(function (c) { return Math.round(c + (255 - c) * night); }).join() + ')';
-    from.classList.toggle('lit', night > .5);
-    from.style.opacity = ride.short ? clamp(pan * 6 - .6, 0, 1) : 1;
+    from.style.transform = 'translate(0,' + (ride.drop * (1 - ease(clamp(pan / .42, 0, 1)))).toFixed(1) + 'px)';
+    words.forEach(function (el, i) {
+      var night = clamp((ride.mids[i] - (1 - pan) * W) / (W * .05) + .5, 0, 1);
+      el.style.color = 'rgb(' + [74, 6, 20].map(function (c) { return Math.round(c + (255 - c) * night); }).join() + ')';
+      if (i === words.length - 1) from.classList.toggle('lit', night > .5);
+    });
     lake.forEach(function (e) { e.style.transform = 'translate(' + ((1 - pan) * W).toFixed(1) + 'px,0)'; });
-    reach(from, w < 1.3 && (!ride.short || pan > .25)); lake.forEach(function (e) { reach(e, w < 1.3 && pan > .8); });
+    reach(from, w < 1.3); lake.forEach(function (e) { reach(e, w < 1.3 && pan > .8); });
   }
   function frame(now) {
     requestAnimationFrame(frame);
