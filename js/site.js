@@ -11,7 +11,7 @@
   }
 
   /* ---------- the journey ---------- */
-  var journey = $('#journey'), cloth = $('#cloth'), verses = ['.verse-1', '.verse-2', '.verse-3'].map(function (s) { return $(s); }), motion = $$('.motion');
+  var journey = $('#journey'), journeyStage = $('.journey-stage', journey), cloth = $('#cloth'), verses = ['.verse-1', '.verse-2', '.verse-3'].map(function (s) { return $(s); }), motion = $$('.motion');
   var stage = null, W = 0, H = 0, onscreen = true, t0 = performance.now(), last = t0, time = 0, where = 0, hand = { x: -999, y: -999, on: 0, to: 0 }, flatNow = -1, still = '';
 
   try { stage = new window.Kantha.Stage(cloth); } catch (e) { stage = null; }
@@ -23,11 +23,9 @@
     W = w; H = h; flatNow = -1; still = ''; ride = null;
     if (stage) stage.build(W, H);
   }
-  var moved = -1e4; addEventListener('scroll', function () { moved = performance.now(); }, { passive: true });
   function target() {
-    var r = journey.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
-    var at = p < .5 ? clamp((p - .06) / .28, 0, 1) : 1 + clamp((p - .60) / .28, 0, 1);
-    return performance.now() - moved > 260 ? Math.round(at) : at; // never rest between two slides, with a line cut off
+    var r = journey.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - journeyStage.clientHeight), 0, 1);
+    return p < .5 ? clamp((p - .06) / .28, 0, 1) : 1 + clamp((p - .60) / .28, 0, 1);
   }
   // One sentence across two slides. The first half stays with the boat; the second half comes in from the right with the lake.
   // On wide screens the first half rests just above the buttons and rises one line to make room.
@@ -138,7 +136,7 @@
   /* ---------- the label steps aside while you read down ---------- */
   var label = $('.label'), lastY = scrollY;
   addEventListener('scroll', function () {
-    var y = scrollY, end = journey.offsetTop + journey.offsetHeight - innerHeight;
+    var y = scrollY, end = journey.offsetTop + journey.offsetHeight - journeyStage.clientHeight;
     if (Math.abs(y - lastY) > 6) { label.classList.toggle('away', y > lastY && y > end && !label.classList.contains('open')); lastY = y; }
   }, { passive: true });
 
