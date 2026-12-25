@@ -38,6 +38,13 @@
       if (next) row.scrollTo({ left: spot(next), behavior: still() ? 'auto' : 'smooth' });
     });
   });
+  // the pitha plate: a name picks out its pitha, and a pitha its name
+  var pithas = [].slice.call(document.querySelectorAll('.pitha-list button')), shapes = [].slice.call(document.querySelectorAll('.plate path'));
+  function pick(n) { pithas.concat(shapes).forEach(function (el) { var on = el.dataset.p === n; if (el.type) el.setAttribute('aria-pressed', on); else el.classList.toggle('on', on); }); }
+  pithas.concat(shapes).forEach(function (el) { el.addEventListener('click', function () { pick(el.dataset.p); }); }); pick('0');
+  // a photo from the event: a mouse only has to point (in the CSS); a tap, Enter or Space turns it on and off
+  var finger = false; row.addEventListener('pointerdown', function (e) { finger = e.pointerType !== 'mouse'; });
+  [].forEach.call(document.querySelectorAll('.peek'), function (b) { b.addEventListener('click', function (e) { if (finger || !e.detail) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }); });
   row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
 
   /* ---------- days until Bangladesh Night ---------- */
