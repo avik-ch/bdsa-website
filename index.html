@@ -140,14 +140,24 @@
     </div>
   </section>
 
-  <!-- The countdown. Change data-date for the next Bangladesh Night. -->
+  <!-- The countdown. Change data-date for the next Bangladesh Night, and the place in night-where. -->
   <section class="night" id="bangladesh-night" data-date="2027-04-17" aria-labelledby="night-h">
     <div class="night-scroll" id="night-scroll"><div class="night-open">
       <video id="dance" muted loop playsinline preload="none" poster="assets/img/dance-poster.webp" aria-label="A dancer in a pink satin skirt spins alone on a dark stage"><source src="assets/video/dance.mp4" type="video/mp4"></video>
+      <!-- data-at: the spot on the picture to center, where that goes on a wide stage, its width there, its width on a phone, its greatest height -->
+      <img class="act" src="assets/img/act-duet-1600.webp" srcset="assets/img/act-duet-900.webp 900w, assets/img/act-duet-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".54 .67 .72 1.12 .88" alt="A guitarist in a red checked shirt and a singer in a blue sari, seated side by side" loading="lazy">
+      <img class="act" src="assets/img/act-lalon-1600.webp" srcset="assets/img/act-lalon-900.webp 900w, assets/img/act-lalon-1600.webp 1600w" sizes="(max-width: 860px) 150vw, 75vw" width="1600" height="1067" data-at=".48 .69 1 1.7 .92" alt="A singer in a pink sari and rust hijab, one hand raised" loading="lazy">
+      <img class="act" src="assets/img/act-finale-1290.webp" srcset="assets/img/act-finale-900.webp 900w, assets/img/act-finale-1290.webp 1290w" sizes="(max-width: 860px) 150vw, 75vw" width="1290" height="700" data-at=".5 .645 .71 1.55 .68" alt="The whole cast holds hands in a line across the stage for the final bow" loading="lazy">
       <canvas id="film" role="img"></canvas>
       <div class="night-title">
         <h2 id="night-h">Bangladesh Night</h2>
-        <p id="night-next">April 17</p>
+        <p><span id="night-next">April 17</span> <span id="night-where">St. Paul Student Center</span></p>
+        <ul class="acts" role="list">
+          <li><button type="button">Dance</button></li>
+          <li><button type="button">Guitar and voice</button></li>
+          <li><button type="button">Lalon song</button></li>
+          <li><button type="button">Curtain call</button></li>
+        </ul>
       </div>
       <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><i></i></button>
     </div></div>

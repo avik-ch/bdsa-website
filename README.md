@@ -19,7 +19,7 @@ The original photos and videos live in `pictures_and_videos/`, which git ignores
 
 ## Things you will want to change
 
-- **The next Bangladesh Night.** In `index.html`, find the section with the id `bangladesh-night` and set `data-date`. The countdown and the wording update themselves.
+- **The next Bangladesh Night.** In `index.html`, find the section with the id `bangladesh-night` and set `data-date`. The place is just below it, in `night-where`. The countdown and the wording update themselves.
 - **The board.** Names, roles and photos are in the list inside `new-here`. Photos are 640 by 800 `.webp` files in `assets/img/`. Md Syfullah Fahim has an embroidered initial instead of a photo for now: replace the `<canvas>` with an `<img>` like the others.
 - **Questions for new students.** Four questions and short answers, in the section with the id `new-here`.
 - **Who is welcome.** The line "You don't need to be from Bangladesh, or speak Bangla" is in the third verse of `journey`.
