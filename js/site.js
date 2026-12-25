@@ -23,10 +23,11 @@
     W = w; H = h; flatNow = -1; still = ''; ride = null;
     if (stage) stage.build(W, H);
   }
+  var moved = -1e4; addEventListener('scroll', function () { moved = performance.now(); }, { passive: true });
   function target() {
     var r = journey.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
-    if (p < .5) return clamp((p - .06) / .28, 0, 1);
-    return 1 + clamp((p - .60) / .28, 0, 1);
+    var at = p < .5 ? clamp((p - .06) / .28, 0, 1) : 1 + clamp((p - .60) / .28, 0, 1);
+    return performance.now() - moved > 260 ? Math.round(at) : at; // never rest between two slides, with a line cut off
   }
   // One sentence across two slides. The first half stays with the boat; the second half comes in from the right with the lake.
   // On wide screens the first half rests just above the buttons and rises one line to make room.

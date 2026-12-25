@@ -210,9 +210,9 @@
     if (tall && h < 640) return { w: w, h: h, tall: tall, S: S * .92, hy: h * .775, sun: [w * .78, h * .72, 74 * S], boat: [w * .46, h * .885] }; // small phones: the words need the room
     return {
       w: w, h: h, tall: tall, S: S,
-      hy: h * (tall ? .665 : .645),
-      sun: tall ? [w * .72, h * .575, 96 * S] : [w * .715, h * .40, 122 * S],
-      boat: tall ? [w * .43, h * .79] : [w * .515, h * .79]
+      hy: h * (tall ? .71 : .645),
+      sun: tall ? [w * .74, h * .665, 92 * S] : [w * .715, h * .40, 122 * S],
+      boat: tall ? [w * .43, h * .825] : [w * .515, h * .79]
     };
   }
 
@@ -368,7 +368,7 @@
       k.line([[sx, sy - z], [sx, sy + z]], { c: '#ffe9a8', kind: K.star, len: z * 1.6 / u, width: 2 });
     }
     // downtown Minneapolis
-    var cx = L.tall ? w * .32 : w * .42, B = hy - 6 * S, q = L.tall ? .82 : .9;
+    var cx = L.tall ? w * .32 : w * .42, B = hy - 6 * S, q = L.tall ? .62 : .9;
     function tower(x, tw, th, c, o) {
       x = cx + x * S * q; tw *= S * q; th *= S * q;
       var top = B - th;

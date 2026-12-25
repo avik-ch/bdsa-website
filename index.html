@@ -132,22 +132,6 @@
     </div></div>
   </section>
 
-  <section class="clock" id="call-home" aria-labelledby="clock-h">
-    <div class="cities">
-      <canvas id="cities" role="img" aria-label="Two embroidered skylines side by side: Minneapolis and its stone arch bridge, and Dhaka with palms, houses and a mosque dome by the river. The light in each follows the time there."></canvas>
-      <p class="tag tag-msp"><span>Minneapolis</span><time id="t-msp">8:00 PM</time></p>
-      <p class="tag tag-dac"><span>Dhaka</span><time id="t-dac">8:00 AM</time></p>
-    </div>
-    <div class="clock-bar">
-      <h2 id="clock-h">Is it too late to call <bn-w bn="বাড়ি">home?</bn-w></h2>
-      <div>
-        <p id="clock-say">Drag the button to line up the two cities.</p>
-        <label class="thread"><span class="vh">Time in Minneapolis</span><input type="range" id="clock-range" min="0" max="1439" step="1" value="1200"></label>
-        <div class="clock-foot"><button type="button" class="link" id="clock-now">Go to right now</button></div>
-      </div>
-    </div>
-  </section>
-
   <section class="ask" id="new-here" aria-labelledby="ask-h">
     <div class="ask-text">
       <h2 id="ask-h"><bn-w bn="নতুন">New</bn-w> to Minnesota?</h2>
@@ -155,7 +139,6 @@
         <div><dt>I land next month. Who can I talk to?</dt><dd>Us. We can pick you up from the airport, too.</dd></div>
         <div><dt>Which coat do I actually need?</dt><dd>A long, hooded parka. Buy it after you land.</dd></div>
         <div><dt>Where do you buy <bn-w bn="ইলিশ">ilish</bn-w> and mustard oil?</dt><dd>South Asian grocery stores. Ask us which one.</dd></div>
-        <div><dt>Can someone in my field look at my CV?</dt><dd>Ask us. We’ll look for someone.</dd></div>
       </dl>
       <p class="actions"><a class="btn btn-plain" href="mailto:bdsa@umn.edu">Email us</a></p>
     </div>
@@ -174,20 +157,36 @@
     </div>
   </section>
 
+  <section class="clock" id="call-home" aria-labelledby="clock-h">
+    <div class="cities">
+      <canvas id="cities" role="img" aria-label="Two embroidered skylines side by side: Minneapolis and its stone arch bridge, and Dhaka with palms, houses and a mosque dome by the river. The light in each follows the time there."></canvas>
+      <p class="tag tag-msp"><span>Minneapolis</span><time id="t-msp">8:00 PM</time></p>
+      <p class="tag tag-dac"><span>Dhaka</span><time id="t-dac">8:00 AM</time></p>
+    </div>
+    <div class="clock-bar">
+      <h2 id="clock-h">Is it too late to call <bn-w bn="বাড়ি">home?</bn-w></h2>
+      <div>
+        <p id="clock-say">Drag the button to line up the two cities.</p>
+        <label class="thread"><span class="vh">Time in Minneapolis</span><input type="range" id="clock-range" min="0" max="1439" step="1" value="1200"></label>
+        <div class="clock-foot"><button type="button" class="link" id="clock-now">Go to right now</button></div>
+      </div>
+    </div>
+  </section>
+
   <section class="name" id="your-name" aria-labelledby="name-h">
     <h2 id="name-h">Your name, stitched in <bn-w bn="বাংলা">Bangla</bn-w></h2>
     <div class="field"><label for="name-en">Your name</label>
       <input id="name-en" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="Goldy"></div>
     <div class="hoop"><canvas id="name-cloth" width="1200" height="900" role="img" aria-label="Your name embroidered in Bangla"></canvas><i class="needle" id="needle" aria-hidden="true"></i></div>
+    <div class="swatches" role="group" aria-label="Cloth color">
+      <button type="button" data-cloth="0" aria-pressed="true" aria-label="Indigo cloth"></button>
+      <button type="button" data-cloth="1" aria-pressed="false" aria-label="Red cloth"></button>
+      <button type="button" data-cloth="2" aria-pressed="false" aria-label="Green cloth"></button>
+      <button type="button" data-cloth="3" aria-pressed="false" aria-label="White cloth"></button>
+    </div>
     <div class="field field-bn"><label for="name-bn">In Bangla <span>(fix it if we got it wrong)</span></label>
       <input id="name-bn" type="text" lang="bn" placeholder="গোল্ডি" maxlength="60" autocomplete="off" spellcheck="false"></div>
     <div class="name-end">
-      <div class="swatches" role="group" aria-label="Cloth color">
-        <button type="button" data-cloth="0" aria-pressed="true" aria-label="Indigo cloth"></button>
-        <button type="button" data-cloth="1" aria-pressed="false" aria-label="Red cloth"></button>
-        <button type="button" data-cloth="2" aria-pressed="false" aria-label="Green cloth"></button>
-        <button type="button" data-cloth="3" aria-pressed="false" aria-label="White cloth"></button>
-      </div>
       <button type="button" class="btn" id="name-save">Save the picture</button>
       <p class="fine" id="name-note" role="status"></p>
     </div>
