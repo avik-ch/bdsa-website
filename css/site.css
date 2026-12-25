@@ -62,6 +62,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 2px
 .verse { position: absolute; left: max(var(--gut), (100vw - 84rem) / 2); top: clamp(6.5rem, 15vh, 10rem); max-width: none; color: var(--wine); }
 .verse h1 { font-size: clamp(2.9rem, min(5.7vw, 11.5vh), 6.9rem); font-stretch: 94%; line-height: .92; white-space: nowrap; letter-spacing: -.02em; }
 .verse h1 span,
+.verse h1 span, .verse-2 span { display: block; }
 .js .verse-2 { pointer-events: none; } .verse-2 span, .verse-2 p { width: max-content; pointer-events: auto; } .verse-2 .from { transform-origin: 0 0; }
 .verse p { margin-top: 1.1rem; max-width: 33rem; font-weight: 500; line-height: 1.38; font-size: 1.08em; }
 .verse .actions { margin-top: 1.5rem; max-width: none; }
