@@ -344,7 +344,7 @@
     lotus(k, w * (L.tall ? .925 : .83), h - 34 * S, 1.1 * S * f, K.water);
     fish(k, w * (L.tall ? .62 : .36), h - (L.tall ? 62 : 74) * S, .95 * S, 1, '#dfeaf0', '#8fb9cf');
     // birds
-    [[.52, .17, 1], [.60, .2, .7], [.9, .16, .9]].forEach(function (b) {
+    [[.52, .17, 1], [.9, .16, .9]].forEach(function (b) {
       if (L.tall && b[0] < .55) return;
       if (!L.tall) b = [b[0] + .09, b[1] + .05, b[2]];
       var x = w * b[0], y = L.tall ? h * (.40 + b[1] * .3) : h * b[1], s = (L.tall ? 34 : 30) * S * b[2];
