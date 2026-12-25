@@ -37,7 +37,7 @@
     connectedCallback() {
       var t = /^(.*?)([.,?!]*)$/.exec(this.textContent.trim());
       this.en.textContent = t[1]; this.end.textContent = t[2]; this.bn.textContent = this.getAttribute('bn') + t[2];
-      this.setAttribute('role', 'button');
+      this.setAttribute('role', 'button'); this.setAttribute('aria-description', 'Shows this word in Bangla');
       if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
       this.show(false);
     }

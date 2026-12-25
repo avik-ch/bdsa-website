@@ -224,7 +224,9 @@
     if (!by) return;
     e.preventDefault(); range.value = clamp((by > 0 ? Math.floor(+range.value / 15) : Math.ceil(+range.value / 15)) * 15 + by, 0, 1439); setClock();
   });
-  $('#clock-now').addEventListener('click', function () { range.value = minutesIn('America/Chicago', new Date()); setClock(); });
+  $('#clock-now').addEventListener('click', function () { // the gap changes by an hour with daylight saving
+    var d = new Date(); here = minutesIn('America/Chicago', d); gap = (minutesIn('Asia/Dhaka', d) - here + 1440) % 1440; range.value = here; setClock();
+  });
   setClock();
 
   /* ---------- the boat comes back at the very end ---------- */
